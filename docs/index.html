@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>Pelican-Unify-2.0 · X-Humanoid</title>
+  <meta name="description" content="Pelican-Unify-2.0 uses Ground2Imagine to localize targets and generate robot manipulation videos from images and instructions.">
+  <meta property="og:title" content="Pelican-Unify-2.0 · Grounded Video Generation for Embodied Intelligence">
+  <meta property="og:image" content="https://open-x-humanoid.github.io/pelican-unify-2.0/assets/brew.webp">
+  <link rel="icon" href="assets/x-icon.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/x-humanoid.png">
+  <link rel="preload" href="assets/dose.webp" as="image">
+  <link rel="stylesheet" href="assets/site.css">
+  <script defer src="assets/rbench.js"></script>
+  <script defer src="assets/site.js"></script>
+</head>
+<body>
+  <script src="assets/icons.js"></script>
+  <a href="#demos" class="skip" data-zh="跳到模型实测">Skip to model tests</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#overview"><img width="42" height="42" src="assets/x-humanoid.png" alt="X-Humanoid">Pelican-Unify-2.0</a>
+      <nav aria-label="Sections" data-label="页面导航" id="navigation">
+        <a href="#overview" data-zh="概览" aria-current="location">Overview</a>
+        <a href="#method" data-zh="方法原理">Method</a>
+        <a href="#demos" data-zh="模型实测">Model Tests</a>
+        <a href="#benchmarks" data-zh="评测">Benchmarks</a>
+        <a href="#resources" data-zh="资源">Resources</a>
+      </nav>
+      <div class="utilities">
+        <button type="button" class="lang"><svg class="icon" aria-hidden="true"><use href="#i-Globe"></use></svg><span lang="zh-CN">中文</span></button>
+        <span class="vline"></span>
+        <a class="github" href="https://github.com/Open-X-Humanoid/pelican-unify-2.0" aria-label="GitHub" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-Github"></use></svg><span>GitHub</span><svg class="icon" aria-hidden="true"><use href="#i-ArrowUpRight"></use></svg></a>
+        <button type="button" class="nav-toggle" aria-label="Menu" data-label="菜单" aria-expanded="false" aria-controls="navigation"><svg class="icon" aria-hidden="true"><use href="#i-Menu"></use></svg><svg class="icon" aria-hidden="true"><use href="#i-X"></use></svg></button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section id="overview" aria-labelledby="project">
+      <div class="scene">
+        <div class="wrap hero-grid">
+          <div class="introduction">
+            <div class="eyebrow">X-Humanoid</div>
+            <h1 id="project">Pelican-Unify<em>-2.0</em></h1>
+            <p class="tagline"><span data-zh="面向具身智能的">Grounded Video Generation for</span><br><span data-zh="目标定位引导视频生成">Embodied Intelligence</span></p>
+            <p class="summary"><a href="#method">Ground2Imagine</a> <span data-zh="定位目标并生成相应的机器人操作视频。">localizes the target and generates the corresponding manipulation video.</span></p>
+            <div class="actions">
+              <a class="button primary" href="#demos"><svg class="icon" aria-hidden="true"><use href="#i-Play"></use></svg><span data-zh="演示">Demos</span></a>
+              <a class="button secondary" href="#method"><svg class="icon" aria-hidden="true"><use href="#i-Layers"></use></svg><span data-zh="方法">Method</span></a>
+            </div>
+          </div>
+          <figure class="concept" data-step="0" aria-label="Ground2Imagine concept illustration" data-label="Ground2Imagine 概念示意图">
+            <div class="art">
+              <div class="poses">
+                <img src="assets/dose.webp" width="1500" height="1143" alt="TienKung 3.0 tipping ground coffee from a measuring scoop into a filter" data-alt="天工 3.0 用量勺将咖啡粉倒进滤杯" fetchpriority="high" class="on">
+                <img src="assets/brew.webp" width="1500" height="1143" alt="TienKung 3.0 pouring water from the copper kettle over the grounds" data-alt="天工 3.0 用铜壶向咖啡粉注水" fetchpriority="low" aria-hidden="true">
+                <img src="assets/serve.webp" width="1500" height="1143" alt="TienKung 3.0 pouring coffee from the glass carafe into the blue cup" data-alt="天工 3.0 用玻璃壶将咖啡倒入蓝杯" fetchpriority="low" aria-hidden="true">
+              </div>
+              <button type="button" class="art-open" aria-haspopup="dialog" aria-label="Enlarge the illustrated steps" data-label="放大查看手冲步骤" tabindex="-1"></button>
+              <svg viewBox="0 0 1000 762" class="callout" aria-hidden="true">
+                <path d="M845 387L737 451H539L478 390"/><circle cx="478" cy="390" r="6"/>
+              </svg>
+              <button class="target" type="button" aria-haspopup="dialog" aria-label="Inspect the grounding illustration" data-label="查看目标定位示意">
+                <span class="map"><img src="assets/before.webp" alt=""><i></i></span>
+                <span class="description"><svg class="icon" aria-hidden="true"><use href="#i-Focus"></use></svg><span data-zh="金属量勺">Coffee scoop</span></span>
+              </button>
+            </div>
+            <figcaption>
+              <div class="transport">
+                <div class="task-controls" role="group" aria-label="Coffee steps" data-label="手冲步骤" aria-describedby="step-help">
+                  <button type="button" data-step="0" aria-pressed="true">
+                    <span data-zh="量粉">Dose</span>
+                    <svg class="step-meter" aria-hidden="true"><path class="track"/><path class="elapsed" pathLength="100"/></svg>
+                  </button>
+                  <button type="button" data-step="1" aria-pressed="false">
+                    <span data-zh="注水">Brew</span>
+                    <svg class="step-meter" aria-hidden="true"><path class="track"/><path class="elapsed" pathLength="100"/></svg>
+                  </button>
+                  <button type="button" data-step="2" aria-pressed="false">
+                    <span data-zh="分杯">Serve</span>
+                    <svg class="step-meter" aria-hidden="true"><path class="track"/><path class="elapsed" pathLength="100"/></svg>
+                  </button>
+                </div>
+              </div>
+              <button class="concept-note" type="button" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-Maximize"></use></svg><span data-zh="放大">Expand</span></button>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+      <span id="step-help" class="sr-only" data-zh="选择步骤即可跳转，点击当前步骤可暂停或继续。也可使用左右方向键。">Select any step to jump to it. Select the current step to hold or resume. Use the left and right arrows to move between steps.</span>
+      <div class="wrap stat-band" role="group" aria-label="Benchmark highlights" data-label="评测成绩摘要">
+        <div class="stat">
+          <span class="stat-label">
+            <svg class="icon" aria-hidden="true"><use href="#i-Trophy"></use></svg><a class="stat-link" href="#benchmarks" aria-label="RBench leaderboard" data-label="RBench 总榜">RBench</a>
+            <span class="metric-help">
+              <button type="button" class="metric-trigger" aria-label="RBench evaluation source" data-label="RBench 评测来源" aria-expanded="false" aria-controls="score-rbench" aria-describedby="score-rbench"><svg class="icon info" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.2"/></svg></button>
+              <span role="tooltip" class="stat-info" id="score-rbench" hidden data-zh="官方评测">Official evaluation</span>
+            </span>
+          </span>
+          <span class="stat-value">0.788 <span class="rank" role="img" aria-label="First on the official Qwen leaderboard" data-label="Qwen 官方榜单第一名">#1</span></span>
+          <span class="stat-caption" data-zh="Qwen 均分">Qwen average</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">
+            <svg class="icon" aria-hidden="true"><use href="#i-ScanLine"></use></svg>EZS-Bench
+            <span class="metric-help">
+              <button type="button" class="metric-trigger" aria-label="EZS-Bench evaluation source" data-label="EZS-Bench 评测来源" aria-expanded="false" aria-controls="score-ezs" aria-describedby="score-ezs"><svg class="icon info" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.2"/></svg></button>
+              <span role="tooltip" class="stat-info" id="score-ezs" hidden data-zh="自测">Self-evaluation</span>
+            </span>
+          </span>
+          <span class="stat-value">82.03 <span class="rank" role="img" aria-label="First in the team’s comparison" data-label="项目自测对照第一名" aria-describedby="score-ezs">#1</span></span>
+          <span class="stat-caption" data-zh="跨域与质量均分">Mean score</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">
+            <svg class="icon" aria-hidden="true"><use href="#i-Orbit"></use></svg>WorldPhy
+            <span class="metric-help">
+              <button type="button" class="metric-trigger" aria-label="WorldPhy evaluation source" data-label="WorldPhy 评测来源" aria-expanded="false" aria-controls="score-worldphy" aria-describedby="score-worldphy"><svg class="icon info" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.2"/></svg></button>
+              <span role="tooltip" class="stat-info" id="score-worldphy" hidden data-zh="自测">Self-evaluation</span>
+            </span>
+          </span>
+          <span class="stat-value">83.89<span class="percent">%</span> <span class="rank" role="img" aria-label="First in the team’s comparison" data-label="项目自测对照第一名" aria-describedby="score-worldphy">#1</span></span>
+          <span class="stat-caption" data-zh="严格通过率">Strict pass rate</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">
+            <svg class="icon" aria-hidden="true"><use href="#i-Box"></use></svg>PAI-Bench-G
+            <span class="metric-help">
+              <button type="button" class="metric-trigger" aria-label="PAI-Bench-G evaluation source" data-label="PAI-Bench-G 评测来源" aria-expanded="false" aria-controls="score-pai" aria-describedby="score-pai"><svg class="icon info" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.2"/></svg></button>
+              <span role="tooltip" class="stat-info" id="score-pai" hidden data-zh="自测">Self-evaluation</span>
+            </span>
+          </span>
+          <span class="stat-value">85.04 <span class="rank" role="img" aria-label="First in the team’s comparison" data-label="项目自测对照第一名" aria-describedby="score-pai">#1</span></span>
+          <span class="stat-caption" data-zh="I2V 得分">I2V score</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="method" class="section tinted" aria-labelledby="method-title">
+      <div class="wrap">
+        <h2 id="method-title">Ground2Imagine</h2>
+        <p class="lead" data-zh="共享的多模态扩散 Transformer（MMDiT）同时预测目标定位图和后续视频帧。">A shared multimodal diffusion transformer (MMDiT) jointly predicts a target map and future video frames.</p>
+        <div class="method-grid" id="architecture">
+          <figure>
+            <button class="diagram" type="button" aria-haspopup="dialog" data-zoom aria-label="Enlarge architecture" data-label="放大架构图">
+              <img src="media/architecture.webp" data-full="media/ground2imagine.png" width="3560" height="2280" alt="Ground2Imagine architecture, shared MMDiT and joint attention masks" data-alt="Ground2Imagine 共享 MMDiT 架构与联合注意力掩码">
+              <svg class="icon" aria-hidden="true"><use href="#i-ZoomIn"></use></svg>
+            </button>
+            <figcaption class="legend"><span data-zh="视频生成">Video generation</span><span data-zh="目标定位">Target localization</span></figcaption>
+          </figure>
+          <div class="architecture-copy">
+            <h3 data-zh="模型架构">Model architecture</h3>
+            <div>
+              <h4 data-zh="定位目标">Locate the target</h4>
+              <p data-zh="模型将预测的残差加到首帧的潜表示上，解码得到目标定位图。">The model adds a residual to the first-frame latent and decodes the target map.</p>
+            </div>
+            <div>
+              <h4 data-zh="生成动作">Generate the action</h4>
+              <p data-zh="后续去噪过程中，目标定位参考保持不变。">The target reference stays fixed during the remaining denoising steps.</p>
+            </div>
+            <div>
+              <h4 data-zh="更新场景">Update the scene</h4>
+              <p data-zh="上一段视频的末帧作为下一条指令的输入。">The final frame becomes the input for the next instruction.</p>
+            </div>
+          </div>
+        </div>
+        <div class="story" id="coffee">
+          <h3 data-zh="手冲咖啡">Pour-over Coffee</h3>
+          <ol class="story-steps">
+            <li>
+              <button type="button" class="frame" data-illustration="1" aria-haspopup="dialog" aria-label="Enlarge · Locate the kettle" data-label="放大查看 · 定位细口壶">
+                <img src="assets/ready.webp" loading="lazy" alt="Locate the kettle" data-alt="定位细口壶"><i class="box-1"></i><svg class="icon" aria-hidden="true"><use href="#i-ZoomIn"></use></svg>
+              </button>
+              <h4 class="stage-label"><b>01</b> <span data-zh="定位">Ground</span><svg class="icon" aria-hidden="true"><use href="#i-ArrowRight"></use></svg></h4>
+              <p data-zh="“给滤杯里的咖啡粉注水。”">“Pour water over the grounds.”</p>
+            </li>
+            <li>
+              <button type="button" class="frame" data-illustration="1" aria-haspopup="dialog" aria-label="Enlarge · Generate the pour" data-label="放大查看 · 生成注水动作">
+                <img src="assets/brew.webp" loading="lazy" alt="Generate the pour" data-alt="生成注水动作"><svg class="icon" aria-hidden="true"><use href="#i-ZoomIn"></use></svg>
+              </button>
+              <h4 class="stage-label"><b>02</b> <span data-zh="生成">Imagine</span><svg class="icon" aria-hidden="true"><use href="#i-ArrowRight"></use></svg></h4>
+              <p data-zh="夹爪将细口壶倾向滤杯，倒入热水。">The gripper tilts the kettle over the filter.</p>
+            </li>
+            <li>
+              <button type="button" class="frame" data-illustration="2" aria-haspopup="dialog" aria-label="Enlarge · Find the carafe" data-label="放大查看 · 定位分享壶">
+                <img src="assets/full.webp" loading="lazy" alt="Find the carafe" data-alt="定位分享壶"><i class="box-2"></i><svg class="icon" aria-hidden="true"><use href="#i-ZoomIn"></use></svg>
+              </button>
+              <h4 class="stage-label"><b>03</b> <span data-zh="重新定位">Ground again</span></h4>
+              <p data-zh="“把咖啡倒进蓝杯。”">“Pour the coffee into the blue cup.”</p>
+            </li>
+          </ol>
+          <p class="note" data-zh="天工 3.0 渲染示意，目标框为人工标注。">TienKung 3.0 render with hand-drawn target boxes.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap section" id="demos" aria-labelledby="demo-title">
+      <h2 id="demo-title" data-zh="模型实测">Model Tests</h2>
+      <div id="examples">
+        <p class="lead" data-zh="域内视频以天工实拍画面为首帧。">In-domain videos start from images captured by TienKung.</p>
+        <div class="field-grid">
+          <div class="field-column">
+            <h3 data-zh="域内场景">In-domain</h3>
+            <figure class="movie sample" id="case-shelf">
+              <figcaption><span data-zh="把下层的黄色零食盒放到架子和蓝篮之间。">Place the yellow snack box from the lower shelf between the rack and the blue basket.</span></figcaption>
+              <div class="film">
+              <div class="sides" aria-hidden="true"><span data-zh="基线">Baseline</span><span>Ground2Imagine</span></div>
+              <video width="1088" height="304" controls muted loop playsinline preload="none" poster="media/shelf.jpg" src="media/shelf.mp4" aria-label="Place the yellow snack box from the lower shelf between the rack and the blue basket. Baseline on the left, Ground2Imagine on the right." data-label="把下层的黄色零食盒放到架子和蓝篮之间。左侧为基线，右侧为 Ground2Imagine。"></video>
+              <div class="media-controls" hidden>
+                <button type="button" class="play-clip"><svg class="icon" aria-hidden="true"><use href="#i-Play"></use></svg></button>
+                <input type="range" min="0" max="9.65" value="0" step="0.05" aria-label="Video position" data-label="视频进度">
+                <output aria-live="off"></output>
+                <button type="button" class="full-clip"><svg class="icon" aria-hidden="true"><use href="#i-Maximize"></use></svg></button>
+              </div>
+              </div>
+            </figure>
+            <figure class="movie sample" id="case-rings">
+              <figcaption><span data-zh="把后排的数字 2 放进空黄圈。">Move the number 2 from the back row into the empty yellow ring.</span></figcaption>
+              <div class="film">
+              <div class="sides" aria-hidden="true"><span data-zh="基线">Baseline</span><span>Ground2Imagine</span></div>
+              <video width="1088" height="304" controls muted loop playsinline preload="none" poster="media/rings.jpg" src="media/rings.mp4" aria-label="Move the number 2 from the back row into the empty yellow ring. Baseline on the left, Ground2Imagine on the right." data-label="把后排的数字 2 放进空黄圈。左侧为基线，右侧为 Ground2Imagine。"></video>
+              <div class="media-controls" hidden>
+                <button type="button" class="play-clip"><svg class="icon" aria-hidden="true"><use href="#i-Play"></use></svg></button>
+                <input type="range" min="0" max="9.65" value="0" step="0.05" aria-label="Video position" data-label="视频进度">
+                <output aria-live="off"></output>
+                <button type="button" class="full-clip"><svg class="icon" aria-hidden="true"><use href="#i-Maximize"></use></svg></button>
+              </div>
+              </div>
+            </figure>
+            <figure class="movie sample" id="case-tennis">
+              <figcaption><span data-zh="把后排最右侧的网球移到中间那颗球的前方。">Move the rightmost tennis ball in the back row in front of the middle ball.</span></figcaption>
+              <div class="film">
+              <div class="sides" aria-hidden="true"><span data-zh="基线">Baseline</span><span>Ground2Imagine</span></div>
+              <video width="1088" height="304" controls muted loop playsinline preload="none" poster="media/tennis.jpg" src="media/tennis.mp4" aria-label="Move the rightmost tennis ball in the back row in front of the middle ball. Baseline on the left, Ground2Imagine on the right." data-label="把后排最右侧的网球移到中间那颗球的前方。左侧为基线，右侧为 Ground2Imagine。"></video>
+              <div class="media-controls" hidden>
+                <button type="button" class="play-clip"><svg class="icon" aria-hidden="true"><use href="#i-Play"></use></svg></button>
+                <input type="range" min="0" max="9.65" value="0" step="0.05" aria-label="Video position" data-label="视频进度">
+                <output aria-live="off"></output>
+                <button type="button" class="full-clip"><svg class="icon" aria-hidden="true"><use href="#i-Maximize"></use></svg></button>
+              </div>
+              </div>
+            </figure>
+          </div>
+          <div class="field-column">
+            <h3 data-zh="域外场景（OOD）">Out-of-domain (OOD)</h3>
+            <figure class="movie sample" id="case-horse">
+              <figcaption><span data-zh="把右后方的带轮木马放到绿色毡垫上。">Place the wheeled horse at the back right on the green felt mat.</span></figcaption>
+              <div class="film">
+              <div class="sides" aria-hidden="true"><span data-zh="基线">Baseline</span><span>Ground2Imagine</span></div>
+              <video width="1088" height="304" controls muted loop playsinline preload="none" poster="media/horse.jpg" src="media/horse.mp4" aria-label="Place the wheeled horse at the back right on the green felt mat. Baseline on the left, Ground2Imagine on the right." data-label="把右后方的带轮木马放到绿色毡垫上。左侧为基线，右侧为 Ground2Imagine。"></video>
+              <div class="media-controls" hidden>
+                <button type="button" class="play-clip"><svg class="icon" aria-hidden="true"><use href="#i-Play"></use></svg></button>
+                <input type="range" min="0" max="9.65" value="0" step="0.05" aria-label="Video position" data-label="视频进度">
+                <output aria-live="off"></output>
+                <button type="button" class="full-clip"><svg class="icon" aria-hidden="true"><use href="#i-Maximize"></use></svg></button>
+              </div>
+              </div>
+            </figure>
+            <figure class="movie sample" id="case-chick">
+              <figcaption><span data-zh="把黄色发条小鸡放到蓝色圆垫上。">Place the yellow wind-up chick on the blue mat.</span></figcaption>
+              <div class="film">
+              <div class="sides" aria-hidden="true"><span data-zh="基线">Baseline</span><span>Ground2Imagine</span></div>
+              <video width="1088" height="304" controls muted loop playsinline preload="none" poster="media/chick.jpg" src="media/chick.mp4" aria-label="Place the yellow wind-up chick on the blue mat. Baseline on the left, Ground2Imagine on the right." data-label="把黄色发条小鸡放到蓝色圆垫上。左侧为基线，右侧为 Ground2Imagine。"></video>
+              <div class="media-controls" hidden>
+                <button type="button" class="play-clip"><svg class="icon" aria-hidden="true"><use href="#i-Play"></use></svg></button>
+                <input type="range" min="0" max="9.65" value="0" step="0.05" aria-label="Video position" data-label="视频进度">
+                <output aria-live="off"></output>
+                <button type="button" class="full-clip"><svg class="icon" aria-hidden="true"><use href="#i-Maximize"></use></svg></button>
+              </div>
+              </div>
+            </figure>
+            <figure class="movie sample" id="case-gear">
+              <figcaption><span data-zh="把右下角的紫色齿轮放进米色盒子里。">Move the purple gear at the bottom right into the beige box.</span></figcaption>
+              <div class="film">
+              <div class="sides" aria-hidden="true"><span data-zh="基线">Baseline</span><span>Ground2Imagine</span></div>
+              <video width="1088" height="304" controls muted loop playsinline preload="none" poster="media/gear.jpg" src="media/gear.mp4" aria-label="Move the purple gear at the bottom right into the beige box. Baseline on the left, Ground2Imagine on the right." data-label="把右下角的紫色齿轮放进米色盒子里。左侧为基线，右侧为 Ground2Imagine。"></video>
+              <div class="media-controls" hidden>
+                <button type="button" class="play-clip"><svg class="icon" aria-hidden="true"><use href="#i-Play"></use></svg></button>
+                <input type="range" min="0" max="9.65" value="0" step="0.05" aria-label="Video position" data-label="视频进度">
+                <output aria-live="off"></output>
+                <button type="button" class="full-clip"><svg class="icon" aria-hidden="true"><use href="#i-Maximize"></use></svg></button>
+              </div>
+              </div>
+            </figure>
+          </div>
+        </div>
+        <p class="note" data-zh="数字 2 和网球由模型自主定位，其余四例在输入帧中标出目标。跟踪框和标签为后期标注。两侧模型权重不同，仅作定性比较。">Ground2Imagine localized the digit 2 and the tennis ball. The other four targets were marked in the input. Tracking overlays were added after generation. Different checkpoints limit the comparison to qualitative results.</p>
+      </div>
+      <div id="sequences">
+        <h3 data-zh="WorldArena 多步任务">Multi-step Tasks on WorldArena</h3>
+        <p class="lead" data-zh="第 4 秒，模型在上一段视频的末帧中定位下一个目标。">At 4 s, the model locates the next target in the last generated frame.</p>
+        <div class="movies">
+          <figure class="movie">
+            <video width="680" height="342" controls loop muted playsinline preload="none" src="media/cube-and-mouse.mp4" poster="media/cube-and-mouse.jpg" aria-label="Move the cube, then the mouse. Predicted Target on the left, Generated Video on the right." data-label="先移动魔方，再移动鼠标。左侧为预测目标，右侧为生成视频。"></video>
+            <figcaption><span data-zh="把魔方放入棕色托盘，再将鼠标移到键盘旁。">Move the cube into the brown tray, then place the mouse beside the keyboard.</span></figcaption>
+          </figure>
+          <figure class="movie">
+            <video width="680" height="342" controls loop muted playsinline preload="none" src="media/mouse-and-remote.mp4" poster="media/mouse-and-remote.jpg" aria-label="Place the mouse and the remote on opposite sides of the keyboard. Predicted Target on the left, Generated Video on the right." data-label="把鼠标和白色遥控器分别放在键盘两侧。左侧为预测目标，右侧为生成视频。"></video>
+            <figcaption><span data-zh="将鼠标放在键盘一侧，再把白色遥控器放到另一侧。">Put the mouse on one side of the keyboard and the white remote on the other.</span></figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap section" id="benchmarks" aria-labelledby="scores-title">
+      <h2 id="scores-title" data-zh="基准评测">Benchmarks</h2>
+      <div id="rbench" class="official">
+        <div class="board-tools">
+          <div>
+            <h3 data-zh="RBench 官方榜单 · Qwen 赛道">RBench · Qwen leaderboard</h3>
+            <p class="note" data-zh="20 个模型 · 2026 年 12 月 16 日">20 models · Dec 16, 2026</p>
+          </div>
+          <div class="switches" role="group" aria-label="Leaderboard view" data-label="榜单视图">
+            <button type="button" aria-controls="standings" aria-pressed="true" data-zh="总榜">Rankings</button>
+            <button type="button" aria-controls="task-table" aria-pressed="false" data-zh="任务分项">By task</button>
+            <button type="button" aria-controls="robot-table" aria-pressed="false" data-zh="机器人构型">By robot</button>
+          </div>
+        </div>
+        <div id="full-board">
+          <div id="standings">
+            <table class="standings-table" aria-label="Ranks 1 to 10" data-label="第 1 至 10 名">
+              <thead><tr>
+                <th scope="col" data-zh="排名">Rank</th>
+                <th scope="col" data-zh="模型">Model</th>
+                <th scope="col" data-zh="综合得分">Score</th>
+              </tr></thead>
+              <tbody></tbody>
+            </table>
+            <table class="standings-table" aria-label="Ranks 11 to 20" data-label="第 11 至 20 名">
+              <thead><tr>
+                <th scope="col" data-zh="排名">Rank</th>
+                <th scope="col" data-zh="模型">Model</th>
+                <th scope="col" data-zh="综合得分">Score</th>
+              </tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div id="task-table" hidden>
+            <div class="table-shell" tabindex="0" role="region" aria-label="RBench Qwen results" data-label="RBench Qwen 赛道成绩">
+              <table>
+                <thead><tr>
+                  <th scope="col" data-zh="模型">Model</th>
+                  <th scope="col" data-zh="均分 ↑">Overall ↑</th>
+                  <th scope="col" data-zh="常规操作">Manipulation</th>
+                  <th scope="col" data-zh="空间关系">Spatial relations</th>
+                  <th scope="col" data-zh="多实体协作">Multi-entity collaboration</th>
+                  <th scope="col" data-zh="长程规划">Long-horizon planning</th>
+                  <th scope="col" data-zh="视觉推理">Visual reasoning</th>
+                </tr></thead>
+                <tbody id="scores">
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div id="robot-table" hidden>
+            <div class="table-shell" role="region" tabindex="0" aria-label="RBench by embodiment" data-label="不同机器人构型的成绩">
+              <table>
+                <thead><tr><th scope="col" data-zh="模型">Model</th><th scope="col" data-zh="综合得分 ↑">Overall ↑</th><th scope="col" data-zh="单臂">Single arm</th><th scope="col" data-zh="双臂">Dual arm</th><th scope="col" data-zh="四足">Quadruped</th><th scope="col" data-zh="人形">Humanoid</th></tr></thead>
+                <tbody id="robot-scores"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <p class="note entry-note" data-zh="该模型在官方榜单中使用不同的提交名称。">The official leaderboard lists this submission under a different name.</p>
+      </div>
+    </section>
+    <section class="section tinted" id="resources" aria-labelledby="resources-title">
+      <div class="wrap resource-grid">
+        <h2 id="resources-title" data-zh="项目资源">Resources</h2>
+        <div class="resource-links">
+          <a href="https://github.com/Open-X-Humanoid/pelican-unify-2.0" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-Github"></use></svg><span data-zh="GitHub">GitHub</span><svg class="icon" aria-hidden="true"><use href="#i-ArrowUpRight"></use></svg></a>
+          <a href="https://huggingface.co/spaces/DAGroup-PKU/RBench-Leaderboard" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-Trophy"></use></svg><span data-zh="RBench 官方榜单">RBench Leaderboard</span><svg class="icon" aria-hidden="true"><use href="#i-ArrowUpRight"></use></svg></a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <div>
+      <a class="brand" href="#overview"><img width="42" height="42" src="assets/x-humanoid.png" alt="X-Humanoid">Pelican-Unify-2.0</a>
+      <p data-zh="北京人形机器人创新中心 · X-Humanoid">Beijing Innovation Center of Humanoid Robotics · X-Humanoid</p>
+    </div>
+    <a href="#overview" class="back-top" aria-label="Back to top" data-label="回到顶部"><svg class="icon" aria-hidden="true"><use href="#i-ArrowUp"></use></svg></a>
+  </footer>
+  <dialog class="concept-dialog" aria-labelledby="scene-title">
+    <div class="dialog-top"><h3 id="scene-title" data-zh="Ground2Imagine 概念示意">Ground2Imagine illustration</h3>
+      <button type="button" class="close" aria-label="Close" data-label="关闭"><svg class="icon" aria-hidden="true"><use href="#i-X"></use></svg></button></div>
+    <div class="pair">
+      <figure><div class="map"><img src="assets/before.webp" alt=""><i></i></div><figcaption data-zh="定位 · 目标">Ground · Target</figcaption></figure>
+      <figure><img src="assets/dose.webp" alt=""><figcaption data-zh="生成 · 动作">Imagine · Action</figcaption></figure>
+    </div>
+    <div class="modal-steps">
+      <div class="task-controls" role="group" aria-label="Coffee steps" data-label="手冲步骤" aria-describedby="step-help">
+        <button type="button" data-step="0" aria-pressed="true">
+          <span data-zh="量粉">Dose</span>
+          <svg class="step-meter" aria-hidden="true"><path class="track"/><path class="elapsed" pathLength="100"/></svg>
+        </button>
+        <button type="button" data-step="1" aria-pressed="false">
+          <span data-zh="注水">Brew</span>
+          <svg class="step-meter" aria-hidden="true"><path class="track"/><path class="elapsed" pathLength="100"/></svg>
+        </button>
+        <button type="button" data-step="2" aria-pressed="false">
+          <span data-zh="分杯">Serve</span>
+          <svg class="step-meter" aria-hidden="true"><path class="track"/><path class="elapsed" pathLength="100"/></svg>
+        </button>
+      </div>
+      <p aria-live="off"></p>
+    </div>
+    <p class="note" data-zh="天工 3.0 搭配 Robotiq 2F-85 夹爪的渲染示意，目标框为人工标注。实机适配性未经验证。">TienKung 3.0 render with Robotiq 2F-85 grippers and hand-drawn boxes. Hardware compatibility is unverified.</p>
+  </dialog>
+  <dialog class="lightbox" aria-label="Figure viewer" data-label="查看大图">
+    <div class="dialog-top"><h3 data-zh="模型架构">Model architecture</h3>
+      <button class="close" aria-label="Close" data-label="关闭"><svg class="icon" aria-hidden="true"><use href="#i-X"></use></svg></button></div>
+    <div class="zoom-scroll"><img alt=""></div>
+  </dialog>
+</body>
+</html>
