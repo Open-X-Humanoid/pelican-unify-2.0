@@ -12,7 +12,10 @@
   <link rel="apple-touch-icon" href="assets/x-humanoid.png">
   <link rel="preload" href="assets/dose.webp" as="image">
   <link rel="stylesheet" href="assets/site.css">
+  <link rel="stylesheet" href="assets/benchmarks.css">
   <script defer src="assets/rbench.js"></script>
+  <script defer src="assets/benchmark-data.js"></script>
+  <script defer src="assets/benchmarks.js"></script>
   <script defer src="assets/site.js"></script>
 </head>
 <body>
@@ -92,7 +95,7 @@
       <div class="wrap stat-band" role="group" aria-label="Benchmark highlights" data-label="评测成绩摘要">
         <div class="stat">
           <span class="stat-label">
-            <svg class="icon" aria-hidden="true"><use href="#i-Trophy"></use></svg><a class="stat-link" href="#benchmarks" aria-label="RBench leaderboard" data-label="RBench 总榜">RBench</a>
+            <svg class="icon" aria-hidden="true"><use href="#i-Trophy"></use></svg><a class="stat-link" href="#rbench" data-board="rbench" aria-label="RBench leaderboard" data-label="RBench 总榜">RBench</a>
             <span class="metric-help">
               <button type="button" class="metric-trigger" aria-label="RBench evaluation source" data-label="RBench 评测来源" aria-expanded="false" aria-controls="score-rbench" aria-describedby="score-rbench"><svg class="icon info" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.2"/></svg></button>
               <span role="tooltip" class="stat-info" id="score-rbench" hidden data-zh="官方评测">Official evaluation</span>
@@ -103,7 +106,7 @@
         </div>
         <div class="stat">
           <span class="stat-label">
-            <svg class="icon" aria-hidden="true"><use href="#i-ScanLine"></use></svg>EZS-Bench
+            <svg class="icon" aria-hidden="true"><use href="#i-ScanLine"></use></svg><a class="stat-link" href="#ezs" data-board="ezs" aria-label="EZS-Bench rankings" data-label="EZS-Bench 排名">EZS-Bench</a>
             <span class="metric-help">
               <button type="button" class="metric-trigger" aria-label="EZS-Bench evaluation source" data-label="EZS-Bench 评测来源" aria-expanded="false" aria-controls="score-ezs" aria-describedby="score-ezs"><svg class="icon info" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.2"/></svg></button>
               <span role="tooltip" class="stat-info" id="score-ezs" hidden data-zh="自测">Self-evaluation</span>
@@ -114,7 +117,7 @@
         </div>
         <div class="stat">
           <span class="stat-label">
-            <svg class="icon" aria-hidden="true"><use href="#i-Orbit"></use></svg>WorldPhy
+            <svg class="icon" aria-hidden="true"><use href="#i-Orbit"></use></svg><a class="stat-link" href="#worldphy" data-board="worldphy" aria-label="WorldPhy rankings" data-label="WorldPhy 排名">WorldPhy</a>
             <span class="metric-help">
               <button type="button" class="metric-trigger" aria-label="WorldPhy evaluation source" data-label="WorldPhy 评测来源" aria-expanded="false" aria-controls="score-worldphy" aria-describedby="score-worldphy"><svg class="icon info" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.2"/></svg></button>
               <span role="tooltip" class="stat-info" id="score-worldphy" hidden data-zh="自测">Self-evaluation</span>
@@ -125,7 +128,7 @@
         </div>
         <div class="stat">
           <span class="stat-label">
-            <svg class="icon" aria-hidden="true"><use href="#i-Box"></use></svg>PAI-Bench-G
+            <svg class="icon" aria-hidden="true"><use href="#i-Box"></use></svg><a class="stat-link" href="#pai" data-board="pai" aria-label="PAI-Bench-G rankings" data-label="PAI-Bench-G 排名">PAI-Bench-G</a>
             <span class="metric-help">
               <button type="button" class="metric-trigger" aria-label="PAI-Bench-G evaluation source" data-label="PAI-Bench-G 评测来源" aria-expanded="false" aria-controls="score-pai" aria-describedby="score-pai"><svg class="icon info" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.2"/></svg></button>
               <span role="tooltip" class="stat-info" id="score-pai" hidden data-zh="自测">Self-evaluation</span>
@@ -304,65 +307,48 @@
     </section>
 
     <section class="wrap section" id="benchmarks" aria-labelledby="scores-title">
-      <h2 id="scores-title" data-zh="基准评测">Benchmarks</h2>
-      <div id="rbench" class="official">
-        <div class="board-tools">
-          <div>
-            <h3 data-zh="RBench 官方榜单 · Qwen 赛道">RBench · Qwen leaderboard</h3>
-            <p class="note" data-zh="20 个模型 · 2026 年 12 月 16 日">20 models · Dec 16, 2026</p>
+      <div class="benchmark-heading">
+        <h2 id="scores-title" data-zh="基准评测">Benchmarks</h2>
+        <time datetime="2026-12-16" data-zh="2026 年 12 月 16 日">Dec 16, 2026</time>
+      </div>
+      <div class="benchmark-overview">
+        <figure class="profile" aria-labelledby="profile-caption">
+          <div class="radar" id="score-radar"></div>
+          <figcaption id="profile-caption">
+            <div class="scale-options" role="group" aria-label="Radar scale" data-label="雷达图刻度">
+              <button type="button" data-scale="zoom" aria-pressed="true" data-zh="放大高分段">Zoomed</button>
+              <button type="button" data-scale="linear" aria-pressed="false" data-zh="线性">Linear</button>
+            </div>
+            <span data-zh="100% 代表各榜最高总分">100% = best score on each benchmark</span>
+          </figcaption>
+        </figure>
+        <div class="score-summary">
+          <div class="comparison-heading">
+            <h3 id="overall-title" data-zh="总分对比">Overall scores</h3>
+            <span data-zh="选择模型查看分差">Select a model to see the gap</span>
           </div>
-          <div class="switches" role="group" aria-label="Leaderboard view" data-label="榜单视图">
-            <button type="button" aria-controls="standings" aria-pressed="true" data-zh="总榜">Rankings</button>
-            <button type="button" aria-controls="task-table" aria-pressed="false" data-zh="任务分项">By task</button>
-            <button type="button" aria-controls="robot-table" aria-pressed="false" data-zh="机器人构型">By robot</button>
+          <table id="score-comparison" aria-labelledby="overall-title"></table>
+          <p class="source-key" data-zh="RBench 采用 Qwen 官方成绩，Pelican-Unify-2.0 其余三项为自测。— 表示暂无成绩。">RBench uses official Qwen scores. Other Pelican scores are self-evaluated. A dash means no score was reported.</p>
+        </div>
+      </div>
+      <div id="rankings" class="leaderboards">
+        <div class="ranking-nav">
+          <h3 data-zh="模型排名">Rankings</h3>
+          <div class="board-tabs" role="tablist" aria-label="Benchmark rankings" data-label="各项基准排名">
+            <button type="button" role="tab" id="rbench" aria-selected="true" aria-controls="ranking-panel">RBench</button>
+            <button type="button" role="tab" id="ezs" aria-selected="false" tabindex="-1" aria-controls="ranking-panel">EZS-Bench</button>
+            <button type="button" role="tab" id="worldphy" aria-selected="false" tabindex="-1" aria-controls="ranking-panel">WorldPhy</button>
+            <button type="button" role="tab" id="pai" aria-selected="false" tabindex="-1" aria-controls="ranking-panel">PAI-Bench-G</button>
           </div>
         </div>
-        <div id="full-board">
-          <div id="standings">
-            <table class="standings-table" aria-label="Ranks 1 to 10" data-label="第 1 至 10 名">
-              <thead><tr>
-                <th scope="col" data-zh="排名">Rank</th>
-                <th scope="col" data-zh="模型">Model</th>
-                <th scope="col" data-zh="综合得分">Score</th>
-              </tr></thead>
-              <tbody></tbody>
-            </table>
-            <table class="standings-table" aria-label="Ranks 11 to 20" data-label="第 11 至 20 名">
-              <thead><tr>
-                <th scope="col" data-zh="排名">Rank</th>
-                <th scope="col" data-zh="模型">Model</th>
-                <th scope="col" data-zh="综合得分">Score</th>
-              </tr></thead>
-              <tbody></tbody>
-            </table>
+        <div role="tabpanel" id="ranking-panel" aria-labelledby="rbench" tabindex="0">
+          <div class="ranking-context">
+            <p id="score-scope" aria-live="polite"></p>
+            <div id="ranking-sources"></div>
           </div>
-          <div id="task-table" hidden>
-            <div class="table-shell" tabindex="0" role="region" aria-label="RBench Qwen results" data-label="RBench Qwen 赛道成绩">
-              <table>
-                <thead><tr>
-                  <th scope="col" data-zh="模型">Model</th>
-                  <th scope="col" data-zh="均分 ↑">Overall ↑</th>
-                  <th scope="col" data-zh="常规操作">Manipulation</th>
-                  <th scope="col" data-zh="空间关系">Spatial relations</th>
-                  <th scope="col" data-zh="多实体协作">Multi-entity collaboration</th>
-                  <th scope="col" data-zh="长程规划">Long-horizon planning</th>
-                  <th scope="col" data-zh="视觉推理">Visual reasoning</th>
-                </tr></thead>
-                <tbody id="scores">
-                </tbody>
-              </table>
-            </div>
-          </div>
-          <div id="robot-table" hidden>
-            <div class="table-shell" role="region" tabindex="0" aria-label="RBench by embodiment" data-label="不同机器人构型的成绩">
-              <table>
-                <thead><tr><th scope="col" data-zh="模型">Model</th><th scope="col" data-zh="综合得分 ↑">Overall ↑</th><th scope="col" data-zh="单臂">Single arm</th><th scope="col" data-zh="双臂">Dual arm</th><th scope="col" data-zh="四足">Quadruped</th><th scope="col" data-zh="人形">Humanoid</th></tr></thead>
-                <tbody id="robot-scores"></tbody>
-              </table>
-            </div>
-          </div>
+          <div id="standings"></div>
+          <p class="note" id="ranking-note"></p>
         </div>
-        <p class="note entry-note" data-zh="该模型在官方榜单中使用不同的提交名称。">The official leaderboard lists this submission under a different name.</p>
       </div>
     </section>
     <section class="section tinted" id="resources" aria-labelledby="resources-title">

@@ -1,0 +1,266 @@
+/* Four overall scores, in each benchmark's native units. */
+#benchmarks {
+  --faint: #e1e9f4;
+  font-variant-numeric: tabular-nums;
+}
+.benchmark-heading, .ranking-nav, .ranking-context {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.benchmark-heading time { color: var(--muted); font-size: 14px }
+.benchmark-overview {
+  display: grid;
+  grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr);
+  gap: clamp(24px, 3vw, 45px);
+  align-items: center;
+  padding: 24px 0 42px;
+}
+.profile { width: 100%; max-width: 610px; margin: auto }
+.radar > svg { display: block; overflow: visible; width: 100%; height: auto }
+.radar-ring { fill: #f7faff; stroke: #bdcde3; stroke-width: 1.25 }
+.radar-ring:nth-child(even) { fill: #fff }
+.radar-spoke { stroke: #b6cae5; stroke-width: 1.2 }
+.axis-name { fill: var(--ink); font-size: 18.5px; font-weight: 620; letter-spacing: -.035em }
+.axis-value { fill: var(--blue); font-size: 24px; font-weight: 690; letter-spacing: -.035em }
+.plot-series { cursor: pointer }
+.model-area { pointer-events: none; fill: var(--series); fill-opacity: .045 }
+.outer-series .model-area { fill-opacity: .1 }
+.line-target { fill: none; stroke: transparent; stroke-width: 14px }
+.series-stroke { fill: none; stroke: var(--series); stroke-width: 2.6; stroke-linejoin: round; stroke-linecap: round }
+.outer-series .series-stroke { stroke-width: 4.8 }
+.model-point { fill: var(--series); stroke: white; stroke-width: .32; stroke-linejoin: round }
+.outer-series .model-point { stroke-width: .25 }
+.plot-labels { pointer-events: none }
+.plot-labels g { display: none }
+.plot-labels .chosen { display: block }
+.plot-labels text {
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: #f0f6ff;
+  stroke-width: 6px;
+  stroke-linejoin: round;
+  font-size: 18px;
+  font-weight: 675;
+  letter-spacing: -.028em;
+  fill: var(--ink);
+}
+.plot-labels .selected-name { fill: var(--series); font-size: 17px }
+.comparing .plot-series:not(.chosen,.outer-series) { opacity: .11 }
+.comparing .plot-series.chosen:not(.outer-series) .series-stroke { stroke-width: 3.7 }
+.comparing .plot-series.chosen .model-point { stroke-width: .4 }
+.ring-labels { pointer-events: none }
+.ring-label {
+  text-anchor: middle;
+  fill: #455e82;
+  font-size: 14px;
+  font-weight: 540;
+  letter-spacing: -.02em;
+  paint-order: stroke;
+  stroke: #e8f0ff;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.ring-label:last-child { stroke: #fff; font-weight: 645; fill: var(--blue) }
+.comparing .ring-labels { visibility: hidden }
+.plot-labels .score-gap { font-size: 14px; fill: var(--muted); font-weight: 560; letter-spacing: 0 }
+#profile-caption {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 14px;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--muted);
+  text-wrap: balance;
+}
+.scale-options { flex: none; display: flex; border-radius: 22px; padding: 3px; background: #edf2fa; border: 1px solid var(--line) }
+.scale-options button { border-radius: 22px; padding: 5px 13px; font-size: 13px; font-weight: 560; line-height: 1.45; color: #445979 }
+.scale-options button[aria-pressed=true] { background: #fff; color: var(--blue); box-shadow: 0 1px 5px #14376d1a }
+.scale-options button:hover { color: var(--blue) }
+.comparison-heading { display: flex; gap: 10px; align-items: baseline; justify-content: space-between; margin-bottom: 20px }
+.comparison-heading h3 { font-size: clamp(21px,1.8vw,25px); font-weight: 665; letter-spacing: -.04em }
+.comparison-heading span { font-size: 13px; color: var(--muted); text-align: right }
+
+.score-summary { min-width: 0 }
+#score-comparison {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: right;
+  white-space: nowrap;
+  font-size: clamp(13.5px,1.12vw,15px);
+  line-height: 1.35;
+  letter-spacing: -.025em;
+}
+#score-comparison :is(th,td) { padding: 13px 7px; font-weight: 535 }
+#score-comparison th:first-child { text-align: left; padding-left: 10px }
+#score-comparison :is(th,td):last-child { padding-right: 11px }
+#score-comparison thead th { font-size: .94em; font-weight: 600; color: var(--body); padding-top: 0 }
+#score-comparison thead a:hover { color: var(--blue); text-decoration: underline; text-underline-offset: 3px }
+.short-label { display: none }
+#score-comparison tbody tr { cursor: pointer; border-block: 1px solid var(--line); color: #304461 }
+#score-comparison button { display: flex; gap: 9px; align-items: center; font-size: inherit; letter-spacing: -.035em; line-height: inherit; font-weight: 570; text-align: left }
+.series-key { width: 23px; height: 16px; flex: none; overflow: visible }
+#score-comparison .missing { color: #a2b2ca; font-weight: 400 }
+#score-comparison tbody .pelican-row { background: #edf4ff; color: var(--blue) }
+#score-comparison .pelican-row :is(td,button) { font-weight: 690 }
+.scored-model {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 6px;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.score-variant {
+  font-size: max(10px, .76em);
+  font-weight: 610;
+  line-height: 1.5;
+  letter-spacing: 0;
+  padding-inline: .45em;
+  color: #184db6;
+  background: #dbe9ff;
+  border-radius: 5px;
+}
+#score-comparison tbody .chosen { background: color-mix(in srgb, var(--series) 8%, white); color: var(--ink) }
+#score-comparison tbody .chosen th { box-shadow: inset 3px 0 var(--series) }
+#score-comparison tbody .chosen button { color: var(--series) }
+#score-comparison .chosen td:not(.missing) { font-weight: 670 }
+.source-key { margin-top: 16px; font-size: 13px; line-height: 1.6; color: var(--body); text-wrap: pretty }
+
+
+/* Overall rankings in native units. */
+.leaderboards { padding-top: 32px; border-top: 1px solid var(--line) }
+.ranking-nav h3 { font-size: clamp(23px,2.1vw,31px); letter-spacing: -.045em }
+.board-tabs { display: flex; padding: 4px; gap: 3px; border-radius: 28px; background: #edf2f9; border: 1px solid var(--line) }
+.board-tabs button {
+  padding: 8px 20px;
+  font-size: 14px;
+  font-weight: 575;
+  line-height: 1.55;
+  letter-spacing: -.018em;
+  border-radius: 24px;
+  color: #405675;
+  scroll-margin-top: 28px;
+  white-space: nowrap;
+}
+.board-tabs button[aria-selected=false]:hover { color: var(--blue) }
+.board-tabs button { transition: none }
+.board-tabs [aria-selected=true] { color: white; background: var(--blue); box-shadow: 0 2px 6px #1852c024 }
+.ranking-context { margin: 19px 0 14px; color: var(--muted); font-size: 14px; line-height: 1.5 }
+#ranking-sources { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px 16px }
+#ranking-sources a { color: var(--blue); font-weight: 540; white-space: nowrap; letter-spacing: -.014em }
+#ranking-sources a:hover { text-decoration: underline; text-underline-offset: 3px }
+#ranking-sources .icon { width: 15px; height: 15px; margin-left: 3px }
+#standings {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  align-items: start;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  overflow: hidden;
+}
+.standings-table { table-layout: fixed; width: 100%; text-align: left; border-spacing: 0; line-height: 1.45; font-size: 15px; letter-spacing: -.017em }
+.standings-table + .standings-table { border-left: 1px solid var(--line) }
+.standings-table :is(th,td) { padding: 12px 9px; font-weight: 525; border-bottom: 1px solid var(--faint); overflow-wrap: anywhere }
+.standings-table tr > :first-child { width: 13%; color: var(--muted); font-size: 13px; text-align: center; padding-inline: 2px }
+.standings-table tr > :nth-child(2) { width: 50% }
+.standings-table tr > :last-child { text-align: right; padding-right: 24px; font-weight: 610; white-space: nowrap }
+.standings-table tr > td:last-child span { display: inline-block; min-width: 4.2em }
+.standings-table thead th { background: #f5f8fd; color: #516686; font-size: 13px; font-weight: 580; letter-spacing: .005em }
+.standings-table tbody tr:last-child > * { border: 0 }
+.standings-table tbody tr.featured > * { background: #ebf3ff; color: #124ec9; font-weight: 665 }
+.standings-table tbody tr:not(.featured):hover > * { background: #f8faff }
+.local-score { font-size: .75em; font-weight: 535; white-space: nowrap; margin-left: .35em; color: #466694; letter-spacing: 0 }
+.standings-table i { display: inline-block; width: calc(100% - 5em); height: 5px; margin-right: .8em; background: #eff3fa; border-radius: 8px; vertical-align: middle }
+.standings-table i::before { content: ""; display: block; height: 100%; width: var(--score); border-radius: inherit; background: #a9bedc }
+.standings-table .featured i { background: #dae8ff }
+.standings-table .featured i::before { background: var(--blue) }
+#ranking-note { margin-top: 14px }
+
+@media (max-width:1190px) {
+  .benchmark-overview { grid-template-columns: minmax(0,.92fr) minmax(0,1.08fr); gap: 18px }
+  #score-comparison { font-size: clamp(12px,1.16vw,13.5px) }
+  #score-comparison :is(th,td) { padding: 12px 4px }
+  #score-comparison button { gap: 6px }
+  .series-key { width: 17px }
+  .standings-table { font-size: 13px }
+  .standings-table tr > :nth-child(2) { width: 52% }
+  .standings-table tr > :last-child { padding-right: 16px }
+}
+@media (max-width:1000px) {
+  .benchmark-overview { grid-template-columns: 1fr; gap: 30px; padding: 16px 0 32px }
+  .profile { max-width: 575px }
+  .score-summary { width: 100%; max-width: 695px; margin: auto }
+  #score-comparison { font-size: clamp(12px,2.1vw,15px) }
+  .series-key { width: 21px }
+  .board-tabs button { padding: 8px 15px; font-size: 13px }
+  .standings-table tr > :nth-child(2) { width: 61% }
+  .standings-table i { display: none }
+}
+@media (max-width:620px) {
+  #score-comparison .long-label { display: none }
+  #score-comparison .short-label { display: inline }
+  #score-comparison { font-size: clamp(11px,2.9vw,14px) }
+  #score-comparison :is(th,td) { padding: 11px 3px }
+  #score-comparison th:first-child { padding-left: 5px }
+  #score-comparison :is(th,td):last-child { padding-right: 5px }
+  .series-key { width: 15px }
+  #score-comparison button { gap: 4px }
+}
+
+@media (max-width:760px) {
+  .ranking-nav,.ranking-context { align-items: flex-start; flex-direction: column; gap: 12px }
+  .board-tabs { width: 100%; justify-content: space-between; gap: 0 }
+  .board-tabs button { flex: 1; padding: 8px 4px; font-size: clamp(11px,2.85vw,14px); scroll-margin-top: 56px }
+  .ranking-context { margin: 14px 0; font-size: 13px; gap: 7px }
+  #standings { grid-template-columns: 1fr; border-radius: 12px }
+  .standings-table + .standings-table { border-left: 0; border-top: 1px solid var(--line) }
+  .standings-table + .standings-table thead { display: none }
+  .standings-table { font-size: 14px }
+  .standings-table tr > :nth-child(2) { width: 52% }
+  .standings-table i { display: inline-block }
+  .leaderboards { padding-top: 25px }
+}
+@media (max-width:520px) {
+  .benchmark-heading time { font-size: 12px }
+  .profile { width: calc(100% + 18px); margin-inline: -9px }
+  .radar .axis-name { font-size: 22px; letter-spacing: -.04em }
+  .radar .axis-value { font-size: 26px }
+  .radar .series-stroke { stroke-width: 3.8 }
+  .radar .outer-series .series-stroke { stroke-width: 6 }
+  .radar .plot-labels text { font-size: 21px }
+  .radar .plot-labels .selected-name { font-size: 18.5px }
+  #profile-caption { font-size: 11px; padding-inline: 10px; gap: 10px }
+  .scale-options button { padding: 5px 10px; font-size: 12px }
+  .radar .ring-label { font-size: 18px }
+  .radar .plot-labels .score-gap { font-size: 17px }
+  :lang(zh-CN) .radar .plot-labels .world-gap { font-size: 15px; letter-spacing: -.04em }
+  .comparison-heading h3 { font-size: 18px }
+  .comparison-heading span { font-size: 11px }
+  .radar .line-target { stroke-width: 23px }
+  .score-summary { width: calc(100% + 12px); margin-inline: -6px }
+  .standings-table tr > :nth-child(2) { width: 60% }
+  .standings-table i { display: none }
+  .standings-table :is(th,td) { padding: 11px 6px }
+  .standings-table tr > :last-child { padding-right: 12px }
+  .standings-table thead th { font-size: 12px }
+  .local-score { font-size: 10px }
+  .source-key,#ranking-note { font-size: 12px }
+  #ranking-sources { font-size: 12px; gap: 6px 12px }
+}
+@media (max-width:380px) {
+  .local-score { display: block; margin: 2px 0 0 }
+  #score-comparison { font-size: 10.5px }
+  #score-comparison :is(th,td) { padding-inline: 2px }
+  .series-key { width: 11px }
+  .comparison-heading { gap: 4px }
+  .comparison-heading h3 { font-size: 16px }
+  .comparison-heading span { font-size: 10px }
+  .radar .axis-name { font-size: 21px }
+  .standings-table { font-size: 13px }
+  .board-tabs { padding: 3px }
+  .board-tabs button { padding-inline: 3px; font-size: 10.5px }
+}

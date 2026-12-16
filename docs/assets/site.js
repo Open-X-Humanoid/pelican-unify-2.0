@@ -343,16 +343,6 @@
     updateTime();
   }
 
-  // Switch leaderboard views without changing the page.
-  for (const group of all('.switches')) {
-    const buttons = all('button', group);
-    for (const button of buttons) button.addEventListener('click', () => {
-      for (const b of buttons) {
-        b.setAttribute('aria-pressed', String(b === button));
-        document.getElementById(b.getAttribute('aria-controls')).hidden = b !== button;
-      }
-    });
-  }
   // Align each label with its icon, always below the score panel.
   const scoreBand = one('.stat-band');
   const header = one('.site-header');
@@ -418,38 +408,9 @@
   addEventListener('resize', positionHelp);
   addEventListener('scroll', positionHelp, {passive:true});
 
-  // The published average defines the order across all three views.
-  if (window.rbench) {
-    const ranked = [...window.rbench].sort((a,b) => b.avg - a.avg);
-    const blocks = all('#standings tbody');
-    const midpoint = Math.ceil(ranked.length / 2);
-    function modelName(row, model) {
-      const name = document.createElement('th');
-      name.scope = 'row';
-      name.textContent = model;
-      row.appendChild(name);
-      if (model === 'Pelican-Unify-2.0') row.classList.add('featured');
-    }
-    ranked.forEach((record,i) => {
-      const row = blocks[i < midpoint ? 0 : 1].insertRow();
-      row.insertCell().textContent = i + 1;
-      modelName(row,record.model);
-      const score = row.insertCell();
-      const bar = document.createElement('i');
-      bar.style.setProperty('--score', record.avg*100+'%');
-      bar.setAttribute('aria-hidden','true');
-      score.append(bar,record.avg.toFixed(3));
-    });
-    function fillTable(container, columns) {
-      for (const record of ranked) {
-        const row = container.insertRow();
-        modelName(row,record.model);
-        for (const k of ['avg', ...columns]) row.insertCell().textContent = record[k].toFixed(3);
-      }
-    }
-    fillTable(one('#scores'), ['Common Manipulation','Spatial Relationship','Multi-entity Collaboration','Long-horizon Planning','Visual Reasoning']);
-    fillTable(one('#robot-scores'), ['Single Arm','Dual Arm','Quadruped Robot','Humanoid Robot']);
-  }
+  // Draw once at startup and update the labels in place on language change.
+  controllers.push(initBenchmarks(strings));
+
   // Full-resolution figure viewer.
   const viewer = one('.lightbox');
   if (viewer) {
