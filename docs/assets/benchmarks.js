@@ -72,14 +72,14 @@ function initBenchmarks(t) {
   // score cells. For example, don't combine fine-tuned and base Wan results.
   const models = [
     {name:project, color:'#165ae9', marker:'dot'},
-    {name:'Wan2.2 A14B', color:'#00867b', marker:'square',
+    {name:'Wan2.2 A14B', color:'#008e87', marker:'square',
       ids:{rbench:'Wan2.2_A14B', ezs:'Wan2.2-A14B', worldphy:'Wan2.2-I2V-A14B', pai:'Wan2.2-I2V-A14B'}},
-    {name:'Wan2.2 5B', color:'#8151ce', marker:'diamond',
+    {name:'Wan2.2 5B', color:'#8450dc', marker:'diamond',
       ids:{rbench:'Wan2.2_5B', worldphy:'Wan2.2-TI2V-5B', pai:'Wan2.2-TI2V-5B'}},
-    {name:'Veo 3', color:'#df6a22', marker:'triangle', ids:{pai:'Veo-3'}},
-    {name:'ReactWorld', color:'#d54270', marker:'square'},
-    {name:'UnifoLM-WMA-0', color:'#4374a0', marker:'diamond'},
-    {name:'CogVideoX1.5 5B', color:'#a37915', marker:'dot',
+    {name:'Veo 3', color:'#e4771c', marker:'triangle', ids:{pai:'Veo-3'}},
+    {name:'ReactWorld', color:'#df476c', marker:'square'},
+    {name:'UnifoLM-WMA-0', color:'#1479b5', marker:'diamond'},
+    {name:'CogVideoX1.5 5B', color:'#ac7809', marker:'dot',
       ids:{worldphy:'CogVideoX1.5-5B',pai:'CogVideoX1.5-5B-I2V'}}
   ];
   models.forEach(model => {
@@ -171,8 +171,7 @@ function initBenchmarks(t) {
         if (button.matches(':focus-visible')) highlight(i);
       });
       button.addEventListener('blur', () => highlight(pinned));
-      const key = svg('svg',{class:'series-key',viewBox:'0 0 24 16','aria-hidden':true});
-      key.append(svg('path',{d:'M0 8H24', class:'series-stroke'}),marker(model,12,8,4.6));
+      const key = svg('svg',{class:'series-key',viewBox:'-15 -15 30 30','aria-hidden':true});
       button.append(key, model.name === project ? projectLabel() : element('span','',model.name));
       th.append(button);
       row.append(th);
@@ -287,8 +286,8 @@ function initBenchmarks(t) {
     });
   });
 
-  // Each spoke runs from zero to that benchmark's best observed overall score.
-  // Partial series never bridge a missing result or impute a zero.
+  // Each spoke is normalized against the best published or self-evaluated
+  // result on that board. Missing observations have no numeric value.
   const scaleButtons = Array.from(root.querySelectorAll('[data-scale]'));
   let zoomed = true;
   for (const button of scaleButtons) {
@@ -302,100 +301,154 @@ function initBenchmarks(t) {
     const unit = board.id === 'worldphy' ? t(' pp',' 个百分点') : '';
     return (gap < 0 ? '−' : '+') + Math.abs(gap).toFixed(board.id === 'rbench' ? 3 : 2) + unit;
   }
+  const axes = [[0,-1],[1,0],[0,1],[-1,0]];
+  const point = (i,d) => axes[i].map(n => n*d);
+  const coordinates = points => points.map(p => p.join(',')).join(' ');
+
+  // A gap only affects geometry. The corresponding table entry and tooltip
+  // remain empty, and the return to the origin is dashed.
+  function profile(model,ticks) {
+    return model.entries.map((entry,j) => {
+      if (!entry) return [0,0];
+      const ratio = entry[1] / boards[j].rows[0][1];
+      const k = ticks.findIndex((v,i) => i > 0 && v >= ratio);
+      const within = (ratio-ticks[k-1]) / (ticks[k]-ticks[k-1]);
+      return point(j,(k-1 + within) / (ticks.length-1));
+    });
+  }
+
+  function drawGrid(chart, radius, small, ticks) {
+    const defs = svg('defs',{});
+    const wash = svg('radialGradient',{id:'pelican-wash',cx:0,cy:0,r:radius,gradientUnits:'userSpaceOnUse'});
+    wash.append(svg('stop',{offset:0,'stop-color':'#388cff','stop-opacity':.015}),
+      svg('stop',{offset:1,'stop-color':'#307aff','stop-opacity':.16}));
+    defs.append(wash);
+    chart.append(defs);
+    const grid = svg('g',{class:'radar-grid'});
+    for (let k=ticks.length-1; k>0; k--) {
+      const r = radius * k / (ticks.length-1);
+      grid.append(svg('circle',{class:'radar-ring',r}));
+    }
+    // Small radial ticks trace the outer circle, independent of the data.
+    for (let a=0; a<360; a+=5) {
+      if (a % 90 === 0) continue;
+      grid.append(svg('line',{class:'rim-tick',transform:'rotate('+a+')',
+        x1:0, y1:-radius-4, x2:0, y2:-radius-(a%15 === 0 ? 10 : 7)}));
+    }
+    for (const [i,b] of boards.entries()) {
+      const [x,y] = point(i,radius);
+      grid.append(svg('line',{x1:0,y1:0,x2:x,y2:y,class:'radar-spoke'}));
+      const [lx,ly] = point(i,radius+(x?21:small?46:42));
+      const label = svg('text',{
+        'text-anchor':x<0?'end':x>0?'start':'middle',
+        class:'axis-name',x:lx,y:ly-(small?6:5)
+      },b.name);
+      label.append(svg('tspan',{class:'axis-value',x:lx,dy:small?31:28},score(b,b.ours[1])));
+      grid.append(label);
+    }
+    chart.append(grid);
+  }
+
+  function seriesGroup(css,model,i) {
+    const group = svg('g',{class:css, 'data-series':i});
+    group.style.setProperty('--series',model.color);
+    return group;
+  }
+
+  function drawSeries(layers, model, i, vertices, radius, small) {
+    const points = vertices.map(([x,y])=>[x*radius,y*radius]);
+    const area = seriesGroup('series-fill',model,i);
+    area.append(svg('polygon',{class:'model-area',points:coordinates(points)}));
+    layers.areas.append(area);
+
+    const line = svg('g',{class:'plot-series'+(!i?' outer-series':'')});
+    interactive(line,i);
+    const solid = [], returns = [];
+    for (const [j,p] of points.entries()) {
+      const k = (j+1)%points.length;
+      const q = points[k];
+      if (model.entries[j] && model.entries[k]) {
+        solid.push('M'+p.join(' ')+'L'+q.join(' '));
+      } else if (model.entries[j] || model.entries[k]) {
+        // Start at the origin so shared spokes have aligned dashes.
+        returns.push('M0 0L'+(model.entries[j]?p:q).join(' '));
+      }
+    }
+    if (returns.length) line.append(svg('path',{class:'return-edge',d:returns.join(' ')}));
+    const d = solid.join(' ');
+    line.append(svg('path',{class:'line-target',d}),svg('path',{class:'series-stroke',d}));
+    layers.lines.append(line);
+
+    const dots = svg('g',{class:'series-points'+(!i?' outer-series':'')});
+    interactive(dots,i);
+    const detail = seriesGroup('model-detail',model,i);
+    const displayName = i ? model.name : project + ' · ' + variant;
+    detail.append(svg('text',{class:'selected-name',x:-308,y:small?-203:-217},displayName));
+    if (i) detail.append(svg('text',{class:'comparison-base',x:-308,y:small?-179:-195},
+      t('vs. Pelican','与 Pelican 的分差')));
+    points.forEach(([x,y],j) => {
+      const entry = model.entries[j];
+      if (!entry) return;
+      const dist = Math.hypot(x,y);
+      const size = !i ? 8.6 : Math.min(5.6, Math.max(2.9,dist-6));
+      const dot = marker(model,x,y,size);
+      dot.setAttribute('data-board',boards[j].id);
+      dots.append(dot);
+      if (!i) return;
+      const position = dist/radius;
+      const horizontal = axes[j][0] !== 0;
+      let placement = position < .52 ? .65 : .36;
+      if (horizontal) placement = position < .6 ? .70 : .43;
+      else if (j === 2 && position < .48) placement = .58;
+      // Keep the contours legible when one side of a profile is missing.
+      let [tx,ty] = point(j,radius*placement);
+      if (horizontal && (!model.entries[0] || !model.entries[2])) {
+        ty = model.entries[0] ? 30 : -30;
+      } else if (!horizontal && (!model.entries[1] || !model.entries[3])) {
+        tx = (model.entries[1] ? -1 : 1) * (j === 2 ? 49 : 40);
+      }
+      detail.append(svg('text',{class:'selected-score',x:tx,y:ty-3},score(boards[j],entry[1])));
+      detail.append(svg('text',{class:j===2?'score-gap world-gap':'score-gap',x:tx,y:ty+(small?20:16)},
+        difference(boards[j],entry[1])));
+    });
+    layers.dots.append(dots);
+    layers.labels.append(detail);
+  }
+
   function renderRadar() {
     const small = narrow.matches;
     scaleButtons.forEach(button => {
       button.setAttribute('aria-pressed',String(zoomed === (button.dataset.scale === 'zoom')));
     });
-    // Same ruler for all models and axes. In zoomed mode the four labelled
-    // intervals expand high scores. In linear mode all intervals are equal.
-    const ticks = zoomed ? [0, .5, .8, .95, 1] : [0, .25, .5, .75, 1];
-    function distance(ratio) {
-      const k = ticks.findIndex((v,i) => i > 0 && v >= ratio);
-      const within = (ratio-ticks[k-1]) / (ticks[k]-ticks[k-1]);
-      return radius * (k-1 + within) / (ticks.length-1);
-    }
-    const radius = small ? 168 : 196;
+    // Keep small, positive scores apart from the missing-value marker.
+    // The focused view expands both ends. Linear uses evenly spaced values.
+    const ticks = zoomed ? [0,.1,.5,.8,.95,1] : [0,.2,.4,.6,.8,1];
+    const radius = small ? 165 : 192;
     const chart = svg('svg', {
-      viewBox:small ? '-320 -238 640 476' : '-320 -258 640 516',
+      viewBox:small ? '-320 -245 640 490' : '-320 -258 640 516',
       role:'img', 'aria-describedby':'profile-caption',
-      'aria-label':t('Overall scores. Rings as a share of the best score on each benchmark: ',
-        '各模型总分。各圈占该榜最高分的比例为 ') + ticks.slice(1).map(v => v*100+'%').join(', ')
+      'aria-label':t('Overall scores. Rings as a share of the best score on each benchmark ',
+        '各模型总分。各圈占该榜最高分的比例为 ') + ticks.slice(1).map(v=>v*100+'%').join(', ')
     });
-    const axes = [[0,-1],[1,0],[0,1],[-1,0]];
-    const point = (i,d) => axes[i].map(n => n*d);
-    const outline = d => boards.map((_,i) => point(i,d).join(',')).join(' ');
-    const grid = svg('g', {class:'radar-grid'});
-    for (const fraction of [1,.75,.5,.25]) {
-      grid.append(svg('polygon',{points:outline(radius * fraction),class:'radar-ring'}));
-    }
-    for (const [i,b] of boards.entries()) {
-      const [x,y] = point(i,radius);
-      grid.append(svg('line',{x1:0,y1:0,x2:x,y2:y,class:'radar-spoke'}));
-      const [lx,ly] = point(i,radius+(x ? 19 : small ? 39 : 37));
-      const label = svg('text',{
-        'text-anchor':x < 0 ? 'end' : x > 0 ? 'start' : 'middle',
-        class:'axis-name',x:lx,y:ly-(small?6:4)
-      }, b.name);
-      label.append(svg('tspan',{class:'axis-value', x:lx,dy:small?29:25},score(b,b.ours[1])));
-      grid.append(label);
-    }
-    chart.append(grid);
-    const ruler = svg('g',{class:'ring-labels'});
-    for (let k=1; k<ticks.length; k++) {
-      const offset = radius * k / 8 + (k === 4 ? 20 : 0);
-      ruler.append(svg('text',{x:offset,y:offset+5,class:'ring-label'},ticks[k]*100 + '%'));
-    }
-    const layers = svg('g',{class:'series-layers'});
-    const labels = svg('g',{class:'plot-labels'});
-    models.forEach((model, i) => {
-      const points = model.entries.map((entry,j) =>
-        entry && point(j,distance(entry[1] / boards[j].rows[0][1])));
-      const line = svg('g',{class:'plot-series'+ (i === 0 ? ' outer-series' : '')});
-      interactive(line,i);
-      const detail = svg('g',{'data-series':i});
-      detail.style.setProperty('--series',model.color);
-      // Put the model name on the unused side for partial comparisons.
-      let nameOffset = 0;
-      if (!points[2]) nameOffset = .36;
-      else if (!points[0]) nameOffset = -.32;
-      else if (small && i) nameOffset = -.14;
-      const displayName = model.name === project ? project + ' · ' + variant : model.name;
-      detail.append(svg('text',{class:'selected-name',x:0,y:6+radius*nameOffset}, displayName));
-      const segments = [];
-      for (const [j,p] of points.entries()) {
-        if (!p) continue;
-        const next = points[(j+1)%points.length];
-        if (next) segments.push('M'+p.join(' ')+' L'+next.join(' '));
-      }
-      if (points.every(Boolean)) {
-        line.append(svg('polygon',{class:'model-area',points:points.map(p => p.join(',')).join(' ')}));
-      }
-      if (segments.length) {
-        const d = segments.join(' ');
-        line.append(svg('path',{class:'line-target',d}),svg('path',{class:'series-stroke',d}));
-      }
-      points.forEach((p,j) => {
-        if (!p) return;
-        const [x,y] = p;
-        line.append(marker(model,x,y, i === 0 ? 7.6 : 5.1));
-        if (i === 0) return; // Pelican scores already label the four axes.
-        // Place each label on the unoccupied part of its own spoke. Near
-        // ties keep their exact marker positions and separate numeric gaps.
-        const position = Math.hypot(x,y) / radius;
-        const horizontal = axes[j][0] !== 0;
-        const placement = horizontal ? (position < .61 ? .72 : .48)
-                                     : (position < .5 ? (j === 2 ? .52 : .60) : .38);
-        const [tx,ty] = point(j, radius * placement);
-        const baseline = ty + (horizontal && small ? 10 : 0);
-        const value = model.entries[j][1];
-        detail.append(svg('text',{class:'selected-score',x:tx,y:baseline-3},score(boards[j],value)));
-        detail.append(svg('text',{class:j === 2 ? 'score-gap world-gap' : 'score-gap',x:tx,y:baseline+(small?20:16)},difference(boards[j],value)));
-      });
-      layers.append(line);
-      labels.append(detail);
+    drawGrid(chart,radius,small,ticks);
+    const layers = {
+      areas:svg('g',{class:'series-areas'}),
+      lines:svg('g',{class:'series-lines'}),
+      dots:svg('g',{class:'series-dots'}),
+      labels:svg('g',{class:'plot-labels'})
+    };
+    const keys = summary.querySelectorAll('.series-key');
+    models.forEach((model,i) => {
+      const vertices = profile(model,ticks);
+      const mini = vertices.map(([x,y]) => [x*12,y*12]);
+      keys[i].replaceChildren(
+        svg('polygon',{class:'key-grid',points:coordinates(axes.map((_,j)=>point(j,12)))}),
+        svg('polygon',{class:'key-area',points:coordinates(mini)})
+      );
+      drawSeries(layers,model,i,vertices,radius,small);
     });
-    chart.append(layers,ruler,labels);
+    chart.append(layers.areas,layers.lines,layers.dots,
+      svg('circle',{class:'score-origin',r:4.8}),layers.labels);
     radar.replaceChildren(chart);
     highlight(pinned);
   }
