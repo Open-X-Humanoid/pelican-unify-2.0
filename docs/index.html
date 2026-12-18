@@ -10,7 +10,7 @@
   <meta property="og:image" content="https://open-x-humanoid.github.io/pelican-unify-2.0/assets/brew.webp">
   <link rel="icon" href="assets/x-icon.png" type="image/png">
   <link rel="apple-touch-icon" href="assets/x-humanoid.png">
-  <link rel="preload" href="assets/dose.webp" as="image">
+  <link rel="preload" href="assets/coffee-start.webp?v=949fc549bd" as="image">
   <link rel="stylesheet" href="assets/site.css">
   <link rel="stylesheet" href="assets/benchmarks.css">
   <script defer src="assets/rbench.js"></script>
@@ -53,21 +53,11 @@
               <a class="button secondary" href="#method"><svg class="icon" aria-hidden="true"><use href="#i-Layers"></use></svg><span data-zh="方法">Method</span></a>
             </div>
           </div>
-          <figure class="concept" data-step="0" aria-label="Ground2Imagine concept illustration" data-label="Ground2Imagine 概念示意图">
+          <figure class="concept" aria-label="TienKung 3.0 pour-over simulation" data-label="天工 3.0 手冲咖啡仿真">
             <div class="art">
-              <div class="poses">
-                <img src="assets/dose.webp" width="1500" height="1143" alt="TienKung 3.0 tipping ground coffee from a measuring scoop into a filter" data-alt="天工 3.0 用量勺将咖啡粉倒进滤杯" fetchpriority="high" class="on">
-                <img src="assets/brew.webp" width="1500" height="1143" alt="TienKung 3.0 pouring water from the copper kettle over the grounds" data-alt="天工 3.0 用铜壶向咖啡粉注水" fetchpriority="low" aria-hidden="true">
-                <img src="assets/serve.webp" width="1500" height="1143" alt="TienKung 3.0 pouring coffee from the glass carafe into the blue cup" data-alt="天工 3.0 用玻璃壶将咖啡倒入蓝杯" fetchpriority="low" aria-hidden="true">
-              </div>
-              <button type="button" class="art-open" aria-haspopup="dialog" aria-label="Enlarge the illustrated steps" data-label="放大查看手冲步骤" tabindex="-1"></button>
-              <svg viewBox="0 0 1000 762" class="callout" aria-hidden="true">
-                <path d="M845 387L737 451H539L478 390"/><circle cx="478" cy="390" r="6"/>
-              </svg>
-              <button class="target" type="button" aria-haspopup="dialog" aria-label="Inspect the grounding illustration" data-label="查看目标定位示意">
-                <span class="map"><img src="assets/before.webp" alt=""><i></i></span>
-                <span class="description"><svg class="icon" aria-hidden="true"><use href="#i-Focus"></use></svg><span data-zh="金属量勺">Coffee scoop</span></span>
-              </button>
+              <video data-coffee muted playsinline loop preload="none" poster="assets/coffee-start.webp?v=949fc549bd" src="media/coffee-sequence.mp4?v=949fc549bd" width="880" height="670" aria-hidden="true"></video>
+              <span class="coffee-focus" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-Focus"></use></svg><span data-tool></span></span>
+              <button class="art-open" type="button" data-coffee-expand aria-haspopup="dialog" aria-label="Enlarge the coffee simulation" data-label="放大查看手冲仿真" tabindex="-1"></button>
             </div>
             <figcaption>
               <div class="transport">
@@ -86,12 +76,12 @@
                   </button>
                 </div>
               </div>
-              <button class="concept-note" type="button" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-Maximize"></use></svg><span data-zh="放大">Expand</span></button>
+              <button class="concept-note" type="button" data-coffee-expand aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-Maximize"></use></svg><span data-zh="放大">Expand</span></button>
             </figcaption>
           </figure>
         </div>
       </div>
-      <span id="step-help" class="sr-only" data-zh="选择步骤即可跳转，点击当前步骤可暂停或继续。也可使用左右方向键。">Select any step to jump to it. Select the current step to hold or resume. Use the left and right arrows to move between steps.</span>
+      <span id="step-help" class="sr-only" data-zh="选择步骤即可跳转，点击当前步骤可暂停或继续。也可使用左右方向键。">Select a step to jump to it, or the current step to pause or resume. Use the arrow keys to switch steps.</span>
       <div class="wrap stat-band" role="group" aria-label="Benchmark highlights" data-label="评测成绩摘要">
         <div class="stat">
           <span class="stat-label">
@@ -145,55 +135,98 @@
         <h2 id="method-title">Ground2Imagine</h2>
         <p class="lead" data-zh="共享的多模态扩散 Transformer（MMDiT）同时预测目标定位图和后续视频帧。">A shared multimodal diffusion transformer (MMDiT) jointly predicts a target map and future video frames.</p>
         <div class="method-grid" id="architecture">
-          <figure>
+          <figure class="architecture-panel">
             <button class="diagram" type="button" aria-haspopup="dialog" data-zoom aria-label="Enlarge architecture" data-label="放大架构图">
-              <img src="media/architecture.webp" data-full="media/ground2imagine.png" width="3560" height="2280" alt="Ground2Imagine architecture, shared MMDiT and joint attention masks" data-alt="Ground2Imagine 共享 MMDiT 架构与联合注意力掩码">
-              <svg class="icon" aria-hidden="true"><use href="#i-ZoomIn"></use></svg>
+              <span class="diagram-art">
+                <img src="media/architecture.webp" data-full="media/ground2imagine.png" width="1940" height="1242" alt="Ground2Imagine architecture, shared MMDiT and joint attention masks" data-alt="Ground2Imagine 共享 MMDiT 架构与联合注意力掩码">
+                <!-- Match the coordinates of the published figure. Zoom opens the unmarked original. -->
+                <svg class="diagram-guide" viewBox="0 0 1940 1242" aria-hidden="true">
+                  <defs>
+                    <g id="region-ground">
+                      <rect vector-effect="non-scaling-stroke" x="900" y="65" width="421" height="350" rx="24"/>
+                      <rect vector-effect="non-scaling-stroke" x="1386" y="83" width="533" height="470" rx="24"/>
+                    </g>
+                    <g id="region-imagine">
+                      <rect vector-effect="non-scaling-stroke" x="35" y="65" width="810" height="350" rx="24"/>
+                      <rect vector-effect="non-scaling-stroke" x="1386" y="554" width="533" height="475" rx="24"/>
+                    </g>
+                    <g id="region-again">
+                      <rect vector-effect="non-scaling-stroke" stroke="#155ee9" x="562" y="114" width="272" height="206" rx="11"/>
+                      <rect vector-effect="non-scaling-stroke" x="24" y="1037" width="590" height="202" rx="18"/>
+                    </g>
+                    <mask id="method-context">
+                      <rect width="100%" height="100%" fill="white"/>
+                      <use href="#region-ground" class="locate"/>
+                      <use href="#region-imagine" class="generate"/>
+                      <use href="#region-again" class="reground"/>
+                    </mask>
+                  </defs>
+                  <rect width="100%" height="100%" mask="url(#method-context)" fill="white" opacity=".19"/>
+                  <g class="contours">
+                    <use href="#region-ground" class="locate"/>
+                    <use href="#region-imagine" class="generate"/>
+                    <use href="#region-again" class="reground"/>
+                  </g>
+                </svg>
+              </span>
+              <svg class="icon enlarge" aria-hidden="true"><use href="#i-Maximize"></use></svg>
             </button>
-            <figcaption class="legend"><span data-zh="视频生成">Video generation</span><span data-zh="目标定位">Target localization</span></figcaption>
+            <figcaption>
+              <strong data-zh="模型架构">Model architecture</strong>
+              <span class="legend">
+                <span data-zh="目标定位">Target localization</span>
+                <span data-zh="视频生成">Video generation</span>
+              </span>
+            </figcaption>
           </figure>
-          <div class="architecture-copy">
-            <h3 data-zh="模型架构">Model architecture</h3>
-            <div>
-              <h4 data-zh="定位目标">Locate the target</h4>
-              <p data-zh="模型将预测的残差加到首帧的潜表示上，解码得到目标定位图。">The model adds a residual to the first-frame latent and decodes the target map.</p>
+
+          <figure id="coffee">
+            <div class="simulation">
+              <button class="coffee-open" type="button" aria-describedby="simulation-cue" data-coffee-expand aria-haspopup="dialog" aria-label="Enlarge the coffee simulation" data-label="放大查看手冲仿真">
+                <video data-coffee muted playsinline loop preload="none" poster="assets/coffee-start.webp?v=949fc549bd" src="media/coffee-sequence.mp4?v=949fc549bd" width="880" height="670" aria-hidden="true"></video>
+                <span class="coffee-focus" id="simulation-cue"><svg class="icon" aria-hidden="true"><use href="#i-Focus"></use></svg><span></span></span>
+                <svg class="icon enlarge" aria-hidden="true"><use href="#i-Maximize"></use></svg>
+              </button>
+              <button class="simulation-resume" type="button" aria-label="Play simulation" data-label="播放仿真"><svg class="icon" aria-hidden="true"><use href="#i-Play"></use></svg></button>
+              <div class="coffee-timeline">
+                <input type="range" min="0" max="22" step="0.04" value="0" aria-label="Seek through the coffee simulation" data-label="调整手冲视频进度">
+                <span aria-hidden="true">0:00 / 0:22</span>
+              </div>
             </div>
-            <div>
-              <h4 data-zh="生成动作">Generate the action</h4>
-              <p data-zh="后续去噪过程中，目标定位参考保持不变。">The target reference stays fixed during the remaining denoising steps.</p>
-            </div>
-            <div>
-              <h4 data-zh="更新场景">Update the scene</h4>
-              <p data-zh="上一段视频的末帧作为下一条指令的输入。">The final frame becomes the input for the next instruction.</p>
-            </div>
-          </div>
+            <figcaption>
+              <span class="simulation-title">
+                <strong data-zh="手冲咖啡">Pour-over Coffee</strong>
+                <span data-zh="天工 3.0 运动学仿真">TienKung 3.0 simulation</span>
+              </span>
+              <div data-coffee-controls></div>
+            </figcaption>
+          </figure>
         </div>
-        <div class="story" id="coffee">
-          <h3 data-zh="手冲咖啡">Pour-over Coffee</h3>
-          <ol class="story-steps">
-            <li>
-              <button type="button" class="frame" data-illustration="1" aria-haspopup="dialog" aria-label="Enlarge · Locate the kettle" data-label="放大查看 · 定位细口壶">
-                <img src="assets/ready.webp" loading="lazy" alt="Locate the kettle" data-alt="定位细口壶"><i class="box-1"></i><svg class="icon" aria-hidden="true"><use href="#i-ZoomIn"></use></svg>
-              </button>
-              <h4 class="stage-label"><b>01</b> <span data-zh="定位">Ground</span><svg class="icon" aria-hidden="true"><use href="#i-ArrowRight"></use></svg></h4>
-              <p data-zh="“给滤杯里的咖啡粉注水。”">“Pour water over the grounds.”</p>
-            </li>
-            <li>
-              <button type="button" class="frame" data-illustration="1" aria-haspopup="dialog" aria-label="Enlarge · Generate the pour" data-label="放大查看 · 生成注水动作">
-                <img src="assets/brew.webp" loading="lazy" alt="Generate the pour" data-alt="生成注水动作"><svg class="icon" aria-hidden="true"><use href="#i-ZoomIn"></use></svg>
-              </button>
-              <h4 class="stage-label"><b>02</b> <span data-zh="生成">Imagine</span><svg class="icon" aria-hidden="true"><use href="#i-ArrowRight"></use></svg></h4>
-              <p data-zh="夹爪将细口壶倾向滤杯，倒入热水。">The gripper tilts the kettle over the filter.</p>
-            </li>
-            <li>
-              <button type="button" class="frame" data-illustration="2" aria-haspopup="dialog" aria-label="Enlarge · Find the carafe" data-label="放大查看 · 定位分享壶">
-                <img src="assets/full.webp" loading="lazy" alt="Find the carafe" data-alt="定位分享壶"><i class="box-2"></i><svg class="icon" aria-hidden="true"><use href="#i-ZoomIn"></use></svg>
-              </button>
-              <h4 class="stage-label"><b>03</b> <span data-zh="重新定位">Ground again</span></h4>
-              <p data-zh="“把咖啡倒进蓝杯。”">“Pour the coffee into the blue cup.”</p>
-            </li>
-          </ol>
-          <p class="note" data-zh="天工 3.0 渲染示意，目标框为人工标注。">TienKung 3.0 render with hand-drawn target boxes.</p>
+
+        <div class="method-phases" role="group" aria-label="Ground2Imagine phases" data-label="Ground2Imagine 技术阶段">
+          <button type="button" data-phase="ground" aria-pressed="true">
+            <span class="phase-heading">
+              <svg class="icon phase-icon" aria-hidden="true"><use href="#i-Focus"></use></svg>
+              <span data-zh="定位目标">Ground</span>
+              <svg class="icon phase-arrow" aria-hidden="true"><use href="#i-ArrowRight"></use></svg>
+            </span>
+            <span class="phase-copy" data-zh="模型把预测的残差加到首帧的潜表示上，解码得到目标定位图。">The model adds a residual to the first-frame latent to predict the target’s location.</span>
+          </button>
+          <button type="button" data-phase="imagine" aria-pressed="false">
+            <span class="phase-heading">
+              <svg class="icon phase-icon" aria-hidden="true"><use href="#i-Layers"></use></svg>
+              <span data-zh="生成动作">Imagine</span>
+              <svg class="icon phase-arrow" aria-hidden="true"><use href="#i-ArrowRight"></use></svg>
+            </span>
+            <span class="phase-copy" data-zh="在后续去噪过程中，模型以固定的目标位置为参考，生成动作视频。">A fixed target reference guides the model as it denoises the video frames.</span>
+          </button>
+          <button type="button" data-phase="again" aria-pressed="false">
+            <span class="phase-heading">
+              <svg class="icon phase-icon" aria-hidden="true"><path d="M20 9a8.5 8.5 0 1 0 .3 5M20 3v6h-6"/><circle cx="12" cy="12" r="2.5"/></svg>
+              <span data-zh="重新定位">Ground again</span>
+            </span>
+            <span class="phase-copy" data-zh="收到下一条指令时，模型在上一段视频的末帧中定位新的目标。">The model uses the last frame to locate the target for the next instruction.</span>
+          </button>
         </div>
       </div>
     </section>
@@ -368,30 +401,22 @@
     <a href="#overview" class="back-top" aria-label="Back to top" data-label="回到顶部"><svg class="icon" aria-hidden="true"><use href="#i-ArrowUp"></use></svg></a>
   </footer>
   <dialog class="concept-dialog" aria-labelledby="scene-title">
-    <div class="dialog-top"><h3 id="scene-title" data-zh="Ground2Imagine 概念示意">Ground2Imagine illustration</h3>
-      <button type="button" class="close" aria-label="Close" data-label="关闭"><svg class="icon" aria-hidden="true"><use href="#i-X"></use></svg></button></div>
-    <div class="pair">
-      <figure><div class="map"><img src="assets/before.webp" alt=""><i></i></div><figcaption data-zh="定位 · 目标">Ground · Target</figcaption></figure>
-      <figure><img src="assets/dose.webp" alt=""><figcaption data-zh="生成 · 动作">Imagine · Action</figcaption></figure>
+    <div class="dialog-top">
+      <h3 id="scene-title" data-zh="手冲咖啡 · 天工 3.0 仿真">Pour-over Coffee · TienKung 3.0 Simulation</h3>
+      <button type="button" class="close" aria-label="Close" data-label="关闭"><svg class="icon" aria-hidden="true"><use href="#i-X"></use></svg></button>
+    </div>
+    <button class="coffee-zoom" type="button" aria-label="Pause simulation">
+      <video data-coffee muted playsinline loop preload="none" poster="assets/coffee-start.webp?v=949fc549bd" src="media/coffee-sequence.mp4?v=949fc549bd" width="880" height="670" aria-hidden="true"></video>
+      <span class="coffee-focus" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-Focus"></use></svg><span data-tool></span></span>
+    </button>
+    <div class="coffee-timeline">
+      <input type="range" min="0" max="22" step="0.04" value="0" aria-label="Seek through the coffee simulation" data-label="调整手冲视频进度">
+      <span aria-hidden="true">0:00 / 0:22</span>
     </div>
     <div class="modal-steps">
-      <div class="task-controls" role="group" aria-label="Coffee steps" data-label="手冲步骤" aria-describedby="step-help">
-        <button type="button" data-step="0" aria-pressed="true">
-          <span data-zh="量粉">Dose</span>
-          <svg class="step-meter" aria-hidden="true"><path class="track"/><path class="elapsed" pathLength="100"/></svg>
-        </button>
-        <button type="button" data-step="1" aria-pressed="false">
-          <span data-zh="注水">Brew</span>
-          <svg class="step-meter" aria-hidden="true"><path class="track"/><path class="elapsed" pathLength="100"/></svg>
-        </button>
-        <button type="button" data-step="2" aria-pressed="false">
-          <span data-zh="分杯">Serve</span>
-          <svg class="step-meter" aria-hidden="true"><path class="track"/><path class="elapsed" pathLength="100"/></svg>
-        </button>
-      </div>
+      <div data-coffee-controls></div>
       <p aria-live="off"></p>
     </div>
-    <p class="note" data-zh="天工 3.0 搭配 Robotiq 2F-85 夹爪的渲染示意，目标框为人工标注。实机适配性未经验证。">TienKung 3.0 render with Robotiq 2F-85 grippers and hand-drawn boxes. Hardware compatibility is unverified.</p>
   </dialog>
   <dialog class="lightbox" aria-label="Figure viewer" data-label="查看大图">
     <div class="dialog-top"><h3 data-zh="模型架构">Model architecture</h3>

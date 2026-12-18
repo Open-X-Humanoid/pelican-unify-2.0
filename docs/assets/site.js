@@ -4,6 +4,9 @@
   const all = (selector, root = document) => Array.from(root.querySelectorAll(selector));
   const bind = (selector, event, fn) => all(selector).forEach(node => node.addEventListener(event, fn));
   let zh = new URLSearchParams(location.search).get('lang') === 'zh';
+  // Use the overview's controls in all three views, including the translated meter labels.
+  const transport = one('.concept .task-controls');
+  for (const slot of all('[data-coffee-controls]')) slot.replaceWith(transport.cloneNode(true));
   const localized = all('[data-zh],[data-alt],[data-label]').map(node => ({
     node, text: node.textContent, label: node.getAttribute('aria-label'), alt: node.getAttribute('alt')
   }));
@@ -24,7 +27,7 @@
     const lang = one('.lang span');
     lang.textContent = strings('中文', 'EN');
     lang.lang = strings('zh-CN', 'en');
-    showStep(step);
+    paintCoffee(true);
     controllers.forEach(render => render());
   }
   bind('.lang', 'click', () => {
@@ -73,27 +76,46 @@
     highlight();
   }
 
-  // Each view pairs an illustrative target in the initial scene with the resulting action.
-  const concept = one('.concept');
-  const explain = one('.concept-dialog');
-  const tasks = [
-    ['before','dose','Coffee scoop','金属量勺',
-     '01  ·  Scoop ground coffee into the filter.',
-     '01  ·  用量勺把咖啡粉放进滤杯。',478,390],
-    ['ready','brew','Copper kettle','铜制细口壶',
-     '02  ·  Pour water over the grounds.',
-     '02  ·  给滤杯里的咖啡粉注水。',627,340],
-    ['full','serve','Glass carafe','玻璃分享壶',
-     '03  ·  Pour the coffee into the blue cup.',
-     '03  ·  把咖啡倒进蓝杯。',624,474]
-  ];
-  let step = 0;
+  // The three views share a playhead. The visible video supplies the clock, even
+  // when buffering, seeking, looping, or moving to the enlarged view.
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const stepButtons = all('.task-controls button');
-  const duration = 4200;
-  let autoplay = !motion.matches;
-  let elapsed = 0, previous = null, frame = 0, inView = false;
-  let activeMeters = [];
+  const explain = one('.concept-dialog');
+  const inline = all('main video[data-coffee]');
+  const enlarged = one('video', explain);
+  const toggleCoffee = one('.coffee-zoom');
+  const chapters = [
+    {
+      tool:['Coffee scoop','量勺'], locate:['Find the scoop','定位量勺'], action:['Add the grounds','加入咖啡粉'],
+      prompt:['Scoop the coffee grounds into the filter.','用量勺把咖啡粉舀进滤杯。']
+    },
+    {
+      tool:['Copper kettle','铜制细口壶'], locate:['Find the kettle','定位细口壶'], action:['Pour in circles','绕圈注水'],
+      prompt:['Pour water over the grounds in a circle.','用细口壶绕圈向咖啡粉注水。']
+    },
+    {
+      tool:['Glass carafe','玻璃分享壶'], locate:['Find the carafe','定位分享壶'], action:['Fill the blue cup','倒入蓝杯'],
+      prompt:['Pour the coffee into the blue cup.','把咖啡倒进蓝色杯子。']
+    }
+  ];
+  const buttons = all('button[data-step]');
+  const tools = all('[data-tool]');
+  const method = one('#method');
+  const phases = all('.method-phases button');
+  const cue = one('#simulation-cue span'), cueIcon = one('#simulation-cue use');
+  const caption = one('.modal-steps p');
+  const timelines = all('.coffee-timeline input');
+  const starts = [0, 5.6, 14, 22];
+  const focusEnds = [1.68, 7.32, 15.96];
+  const total = starts.at(-1);
+  // A seek directly to the final frame can stall the browser's loop. Leave
+  // one frame to decode after a jump, without shortening normal playback.
+  const lastSeek = total - 2 * Number(timelines[0].step);
+  const alignVideo = video => { video.currentTime = Math.min(cursor, lastSeek); };
+  const visibility = new Map(inline.map(v => [v, 0]));
+  let active = null, mirror = null, cursor = motion.matches ? .48 : 0, step = -1, phase = '';
+  let held = motion.matches, animation = 0, scrubbing = false;
+  let meters = [], lastSecond = -1;
+  const clock = seconds => '0:' + String(Math.floor(seconds)).padStart(2,'0');
 
   // Start at twelve o'clock and follow the exact outline of the translated label.
   function fitMeter(svg) {
@@ -109,128 +131,204 @@
   });
   for (const meter of all('.step-meter')) sizeObserver.observe(meter);
 
-  function paintProgress() {
-    const offset = String(100 * (1 - elapsed / duration));
-    for (const meter of activeMeters) meter.style.strokeDashoffset = offset;
-  }
-  function showProgressState() {
-    for (const b of stepButtons) {
-      const selected = Number(b.dataset.step) === step;
-      b.setAttribute('aria-pressed',String(selected));
-      const help = !selected ? strings('Go to step','切换到该步骤')
-        : autoplay ? strings('Click to hold this step','点击停留在这一步')
-                   : strings('Click to continue','点击继续轮播');
-      b.title = one('span',b).textContent + ' · ' + help;
+  function paintCoffee(force = false) {
+    const index = Math.max(0, starts.findLastIndex(t => cursor >= t));
+    const next = Math.min(index, chapters.length - 1);
+    const changed = force || next !== step;
+    if (changed) {
+      step = next;
+      toggleCoffee.title = held ? strings('Play simulation','播放仿真') : strings('Pause simulation','暂停仿真');
+      toggleCoffee.setAttribute('aria-label',toggleCoffee.title);
+      const title = strings(...chapters[step].tool);
+      method.classList.toggle('paused',held);
+      for (const tool of tools) tool.textContent = title;
+      caption.textContent = strings(...chapters[step].prompt);
+      for (const b of buttons) {
+        const selected = +b.dataset.step === step;
+        b.setAttribute('aria-pressed', String(selected));
+        const action = !selected ? strings('Jump to step','跳转到这一步')
+          : held ? strings('Play','播放') : strings('Pause','暂停');
+        b.title = one('span',b).textContent + ' · ' + action;
+      }
+      meters = all('.task-controls [aria-pressed=true] .elapsed');
     }
-    activeMeters = all('.task-controls [aria-pressed=true] .elapsed');
-    one('.modal-steps p').setAttribute('aria-live', autoplay ? 'off' : 'polite');
-    paintProgress();
+    // Every instruction has a localization window followed by motion. After the
+    // first instruction the blue brackets point to a new object in the updated scene.
+    const nextPhase = cursor >= focusEnds[step] ? 'imagine' : step === 0 ? 'ground' : 'again';
+    if (changed || nextPhase !== phase) {
+      phase = nextPhase;
+      method.dataset.phase = phase;
+      const moving = phase === 'imagine';
+      cue.textContent = strings(...(moving ? chapters[step].action : chapters[step].locate));
+      cueIcon.setAttribute('href', moving ? '#i-Layers' : '#i-Focus');
+      for (const b of phases) b.setAttribute('aria-pressed',String(b.dataset.phase === phase));
+    }
+    const fraction = (cursor - starts[step]) / (starts[step+1] - starts[step]);
+    for (const meter of meters) meter.style.strokeDashoffset = 100*(1-fraction);
+    const second = Math.floor(cursor);
+    for (const slider of timelines) {
+      if (slider !== document.activeElement || !scrubbing) slider.value = cursor;
+      slider.style.setProperty('--played', cursor / total * 100 + '%');
+      if (force || second !== lastSecond) {
+        const time = clock(cursor) + ' / ' + clock(total);
+        slider.nextElementSibling.textContent = time;
+        slider.setAttribute('aria-valuetext', time);
+      }
+    }
+    lastSecond = second;
   }
-  function showStep(i) {
-    step = (i + tasks.length) % tasks.length;
-    const [reference, pose, en, cn, instruction, chinese, x, y] = tasks[step];
-    concept.dataset.step = step;
-    showProgressState();
-    all('.poses img').forEach((img,j) => {
-      img.classList.toggle('on', j === step);
-      img.setAttribute('aria-hidden', String(j !== step));
+
+  function tick() {
+    if (!active || active.paused || held || scrubbing) return;
+    if (active.readyState && !active.seeking) cursor = active.currentTime;
+    if (mirror && mirror.readyState && !mirror.seeking && Math.abs(mirror.currentTime - cursor) > .1) {
+      alignVideo(mirror);
+    }
+    paintCoffee();
+    animation = requestAnimationFrame(tick);
+  }
+  function seek(t) {
+    cursor = Math.max(0, Math.min(lastSeek, t));
+    if (active?.readyState) alignVideo(active);
+    if (mirror?.readyState) alignVideo(mirror);
+    paintCoffee();
+  }
+  function syncCoffee() {
+    let next = null;
+    if (!document.hidden && !one('.lightbox[open]')) {
+      if (explain.open) next = enlarged;
+      else for (const v of inline) {
+        if (visibility.get(v) > (visibility.get(next) || 0)) next = v;
+      }
+    }
+    cancelAnimationFrame(animation);
+    if (active !== next) {
+      if (active) {
+        if (active.readyState && !active.seeking && !scrubbing) cursor = active.currentTime;
+        active.pause();
+      }
+      active = next;
+      if (active) {
+        active.muted = true;
+        if (!active.readyState) active.preload = 'auto';
+        else alignVideo(active);
+      }
+    }
+    // Both inline views can fit on a tall display or a zoomed-out page.
+    const other = active && !explain.open && inline.find(v => v !== active && visibility.get(v) > 0);
+    if (mirror && mirror !== other && mirror !== active) mirror.pause();
+    mirror = other || null;
+    if (mirror) {
+      mirror.muted = true;
+      if (mirror.readyState) alignVideo(mirror);
+      else mirror.preload = 'auto';
+      if (held || scrubbing) mirror.pause();
+      else mirror.play().catch(() => {});
+    }
+    paintCoffee(true);
+    if (!active) return;
+    if (held || scrubbing) return active.pause();
+    const video = active;
+    video.play().catch(error => {
+      if (video !== active || error.name === 'AbortError') return;
+      held = true;
+      paintCoffee(true);
     });
-    one('.description span').textContent = strings(en, cn);
-    all('.map img').forEach(img => {
-      img.src = 'assets/' + reference + '.webp';
-      img.alt = strings('Target in the initial scene — ' + en, '当前场景中的目标为' + cn);
+    animation = requestAnimationFrame(tick);
+  }
+  for (const v of [...inline, enlarged]) {
+    v.addEventListener('loadedmetadata', () => {
+      if (v === active || v === mirror) alignVideo(v);
     });
-    const line = one('.callout path'), dot = one('.callout circle');
-    // Route the line under the scoop handle so the contact stays visible.
-    const route = step === 0 ? 'M845 387L737 451H539L' + x + ' ' + y
-                             : 'M845 387L' + (x + 60) + ' ' + y + 'H' + x;
-    line.setAttribute('d', route);
-    dot.setAttribute('cx', x);
-    dot.setAttribute('cy', y);
-    const output = one('.pair figure:last-child img');
-    output.src = 'assets/' + pose + '.webp';
-    output.alt = one('.poses .on').alt;
-    for (const prop of ['--x','--y','--w','--h']) {
-      explain.style.setProperty(prop,getComputedStyle(concept).getPropertyValue(prop));
+    v.addEventListener('playing', () => {
+      if (held || scrubbing || (v !== active && v !== mirror)) return v.pause();
+      if (v === mirror) return;
+      cancelAnimationFrame(animation);
+      tick();
+    });
+  }
+  function playStep(i) {
+    held = false;
+    seek(starts[i]);
+    syncCoffee();
+  }
+  function togglePlayback() {
+    held = !held;
+    syncCoffee();
+  }
+  toggleCoffee.addEventListener('click', togglePlayback);
+  one('.simulation-resume').addEventListener('click', togglePlayback);
+
+  // Seek into a visible bracket or an action in progress. Keep a deliberate
+  // pause so the figure can be studied one phase at a time.
+  function showPhase(name) {
+    const nextTarget = phase === 'again' ? step : Math.min(step + 1, chapters.length - 1);
+    const time = name === 'ground' ? starts[0] + .32
+      : name === 'again' ? starts[nextTarget] + .32
+      : focusEnds[step] + (starts[step+1] - focusEnds[step]) * .35;
+    seek(time);
+    const panel = one('.simulation');
+    const navHeight = header.offsetHeight;
+    if (panel.getBoundingClientRect().top < navHeight) {
+      const fits = one('.wrap', method).offsetHeight + navHeight + 24 <= innerHeight;
+      (fits ? method : panel).scrollIntoView({block:'start'});
     }
-    one('.modal-steps p').textContent = strings(instruction,chinese);
   }
-  // One clock keeps the illustration, the two control groups and the viewer in sync.
-  function run(now) {
-    if (previous !== null) elapsed += now - previous;
-    previous = now;
-    if (elapsed >= duration) {
-      elapsed = 0;
-      showStep(step + 1);
-    }
-    paintProgress();
-    frame = requestAnimationFrame(run);
+  for (const button of phases) {
+    button.addEventListener('click', () => showPhase(button.dataset.phase));
   }
-  function syncClock() {
-    cancelAnimationFrame(frame);
-    previous = null;
-    if (autoplay && !document.hidden && (inView || explain.open) && !one('.lightbox[open]')) {
-      frame = requestAnimationFrame(run);
-    }
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      const i = +button.dataset.step;
+      if (i !== step) return playStep(i);
+      togglePlayback();
+    });
   }
-  function jump(i) {
-    elapsed = 0;
-    showStep(i);
-    syncClock();
+  for (const group of all('.task-controls,.method-phases')) {
+    const items = all('button',group);
+    group.addEventListener('keydown', e => {
+      const i = items.indexOf(e.target);
+      const keys = {ArrowLeft:i-1, ArrowUp:i-1, ArrowRight:i+1, ArrowDown:i+1, Home:0, End:items.length-1};
+      if (i < 0 || !Object.hasOwn(keys,e.key)) return;
+      e.preventDefault();
+      const target = items[(keys[e.key] + items.length) % items.length];
+      if (target.dataset.phase) showPhase(target.dataset.phase);
+      else playStep(+target.dataset.step);
+      target.focus({preventScroll:true});
+    });
   }
-  function choose(i) {
-    if (i !== step) return jump(i);
-    // The active label doubles as a hold/resume control.
-    autoplay = !autoplay;
-    showProgressState();
-    syncClock();
-  }
-  for (const b of stepButtons) b.addEventListener('click', () => choose(Number(b.dataset.step)));
-  bind('.target,.concept-note,.art-open','click', () => explain.showModal());
-  let saved = null;
-  bind('[data-illustration]', 'click', event => {
-    // Inspect a still without disturbing the carousel on the cover.
-    saved = {step, elapsed, autoplay};
-    autoplay = false;
-    jump(Number(event.currentTarget.dataset.illustration));
-    explain.showModal();
-  });
-  explain.addEventListener('close', () => {
-    if (!saved) return;
-    elapsed = saved.elapsed;
-    autoplay = saved.autoplay && !motion.matches;
-    showStep(saved.step);
-    saved = null;
-    syncClock();
-  });
-  function move(event) {
-    if (!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
+  explain.addEventListener('keydown', event => {
+    if (event.target.closest('input, [data-step]')) return;
+    if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
     event.preventDefault();
-    const target = event.key === 'Home' ? 0 : event.key === 'End' ? tasks.length-1
-      : step + (event.key === 'ArrowLeft' ? -1 : 1);
-    jump(target);
-    const root = explain.open ? explain : concept;
-    one('.task-controls [aria-pressed=true]',root).focus({preventScroll:true});
-  }
-  explain.addEventListener('keydown',move);
-  one('.transport').addEventListener('keydown',move);
-  new IntersectionObserver(([entry]) => {
-    inView = entry.intersectionRatio >= .3;
-    syncClock();
-  },{threshold:.3}).observe(concept);
-  for (const d of all('dialog')) {
-    new MutationObserver(syncClock).observe(d,{attributes:true,attributeFilter:['open']});
-  }
-  document.addEventListener('visibilitychange',syncClock);
-  motion.addEventListener('change', () => {
-    autoplay = !motion.matches;
-    showProgressState();
-    syncClock();
+    playStep((step + (event.key === 'ArrowLeft' ? -1 : 1) + chapters.length) % chapters.length);
   });
-  for (const [name] of tasks.slice(1)) {
-    const image = new Image();
-    image.src = 'assets/' + name + '.webp';
+  for (const bar of timelines) {
+    bar.addEventListener('pointerdown', e => {
+      bar.setPointerCapture(e.pointerId);
+      scrubbing = true;
+      syncCoffee();
+    });
+    bar.addEventListener('input', () => seek(+bar.value));
+    bar.addEventListener('lostpointercapture', () => {
+      scrubbing = false;
+      syncCoffee();
+    });
   }
+  bind('[data-coffee-expand]', 'click', () => explain.showModal());
+  const inView = new IntersectionObserver(entries => {
+    for (const e of entries) visibility.set(e.target,e.isIntersecting ? e.intersectionRatio : 0);
+    syncCoffee();
+  },{threshold:[0,.1,.5,1]});
+  inline.forEach(v => inView.observe(v));
+  for (const d of all('dialog')) {
+    new MutationObserver(syncCoffee).observe(d,{attributes:true,attributeFilter:['open']});
+  }
+  document.addEventListener('visibilitychange',syncCoffee);
+  motion.addEventListener('change', () => {
+    held = motion.matches;
+    syncCoffee();
+  });
 
   // Autoplay only visible clips. Respect manual pauses and reduced motion.
   const clips = all('.movie video');
