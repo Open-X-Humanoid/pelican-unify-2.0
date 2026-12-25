@@ -44,14 +44,23 @@ class FeedForward(nn.Module):
 
 
 class TimeEmbedding(nn.Module):
-    def __init__(self, width, output):
+    def __init__(self, width, output, *, cpu_frequencies=False):
         super().__init__()
         self.mlp = nn.Sequential(nn.Linear(256, width), nn.SiLU(), nn.Linear(width, output))
+        # 8B computes exp on CPU before transfer. GPU rounding can change
+        # individual BF16 modulation values partway through denoising.
+        if cpu_frequencies:
+            index = torch.arange(128, device="cpu", dtype=torch.float32)
+            freq = torch.exp(-math.log(10000) * index / 128)
+            self.register_buffer("freq", freq, persistent=False)
+        else:
+            self.freq = None
 
     def forward(self, sigma):
-        freq = torch.exp(
-            torch.arange(128, device=sigma.device, dtype=torch.float32) * (-math.log(10000) / 128)
-        )
+        freq = self.freq
+        if freq is None:
+            index = torch.arange(128, device=sigma.device, dtype=torch.float32)
+            freq = torch.exp(index * (-math.log(10000) / 128))
         phase = sigma.float()[:, None] * freq
         return self.mlp(torch.cat((phase.cos(), phase.sin()), dim=-1))
 
