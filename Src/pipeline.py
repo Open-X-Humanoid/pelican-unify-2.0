@@ -48,7 +48,8 @@ class Pipeline:
         else:
             from .encoders.qwen35 import Qwen35 as Encoder
         joint = load_joint(root / "dit", config["network"], attention)
-        vae = WanVAE(root / "Wan2.2_VAE.pth", torch.bfloat16 if is_8b else torch.float32)
+        vae = WanVAE(root / "Wan2.2_VAE.pth", torch.bfloat16 if is_8b else torch.float32,
+                     native_8b=is_8b)
         return cls(size, config["sampling"], joint, Encoder(root / "vlm"), vae)
 
     def __init__(self, size, sampling, joint, encoder, vae):
