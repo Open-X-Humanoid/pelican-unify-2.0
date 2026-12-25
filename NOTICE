@@ -1,0 +1,5 @@
+The joint transformer, sampling and Qwen3.5 inference components are adapted
+from the Unify 2B inference implementation (Apache License 2.0; see
+licenses/Unify-2B.txt). Changes: standalone configuration, shared 2B/8B
+pipeline, local checkpoint loading and removal of training dependencies.
+The license of a component does not grant rights to redistribute model weights.

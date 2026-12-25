@@ -7,7 +7,7 @@
   <a href="#ground2imagine"><img src="https://img.shields.io/badge/Method-Ground2Imagine-0A7B83?style=for-the-badge" alt="Ground2Imagine"></a>
   <a href="#video-gallery"><img src="https://img.shields.io/badge/Demos-WorldArena-365C9A?style=for-the-badge" alt="Video gallery"></a>
   <a href="#benchmarks"><img src="https://img.shields.io/badge/RBench-0.788-B45309?style=for-the-badge" alt="RBench results"></a>
-  <a href="#release"><img src="https://img.shields.io/badge/Model_%26_Code-Coming_soon-374151?style=for-the-badge" alt="Model and code coming soon"></a>
+  <a href="#inference"><img src="https://img.shields.io/badge/Inference-2B_%7C_8B-374151?style=for-the-badge" alt="2B and 8B inference"></a>
 </p>
 
 <p align="center">
@@ -83,9 +83,47 @@ Overall scores are reported directly by RBench. The Nano entry evaluates the mod
 
 | Model | Weights | Inference code | Fine-tuning code |
 | :--- | :---: | :---: | :---: |
-| Pelican-Unify 2.0 Nano | Coming soon | Coming soon | Coming soon |
+| Pelican-Unify 2.0 Nano | Coming soon | [Video inference](#inference) | Coming soon |
 
-Installation instructions and runnable examples will accompany the code release.
+### Inference
+
+The [shared inference entry point](inference.py) supports **2B** and **8B** video generation. This is the plain video path, not the separate Ground2Imagine localization or multi-segment demo pipeline. The code does not include weights, training data or a hosted service.
+
+| Preset | Encoder | Tasks | Default output | UniPC steps / CFG / shift |
+|---|---|---|---|---|
+| [2B](configs/unify_2b.yaml) | Fine-tuned Qwen3.5-2B | Image or text to video | 848 × 480, 121 frames at 24 fps | 20 / 6 / 12 |
+| [8B](configs/unify_8b.yaml) | Fine-tuned Qwen3-VL-8B | Image to video | 480 short edge, 161 frames at 20 fps | 40 / 5 / 10 |
+
+**Setup.** Use Python 3.10+, Linux and a BF16-capable NVIDIA GPU with enough memory to hold all three components. Install the CUDA build of PyTorch appropriate for your machine. The default attention backend requires FlashAttention 2 built for that PyTorch/CUDA version. Use `--attention sdpa` instead if FlashAttention is unavailable; results and memory use may differ.
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python inference.py --help
+```
+
+**Weights.** Place each matched export in its own directory. The 2B and 8B text encoders, tokenizers and DiT weights are not interchangeable. Use the corresponding fine-tuned VLM, not an unmodified upstream checkpoint. No automatic downloads are performed.
+
+```text
+weights/<2b or 8b>/
+├── dit/             # Joint safetensors, one file or all disjoint shards
+├── vlm/             # Transformers model, tokenizer, processor and chat template
+└── Wan2.2_VAE.pth   # Original Wan 2.2 48-channel codec
+```
+
+The DiT export must include the transformer, projection and view adapter. Do not mix EMA and live shards. Point `--weights` at the directory containing all three components to use another location.
+
+**Run** from the repository root with your own first frame:
+
+```bash
+python inference.py --model 2b --image first.png --prompt "Put the cube in the tray." --output outputs/2b.mp4 --attention sdpa
+python inference.py --model 8b --image first.png --prompt "Put the cube in the tray." --output outputs/8b.mp4 --attention sdpa
+```
+
+For 2B text-to-video, omit `--image`. To use a structured prompt, replace `--prompt ...` with `--prompt-file examples/task.json`. The file is read as UTF-8 text. CFG uses the same first frame for both branches and an empty negative prompt by default. Use `--seed`, `--steps`, `--guidance`, `--shift`, `--frames` (4n + 1) and `--fps` to override sampling. Specify both `--width` and `--height` in multiples of 16. The 2B preset center-crops to fit; 8B resizes to the requested canvas. The output path must be new.
+
+**Validation.** Run `python -m unittest discover -s tests -v` for CPU-only checks using miniature networks and stub encoders. These check the two model layouts, CFG inputs and sampling paths, not GPU output equivalence or benchmark reproduction. See [NOTICE](NOTICE) for component attribution.
 
 ## Acknowledgements
 
