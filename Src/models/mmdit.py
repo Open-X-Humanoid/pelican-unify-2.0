@@ -35,6 +35,8 @@ class ModelConfig:
     visual_offset: int = 0
     prefix_spatial: str = "index"
     norm_fp32_weight: bool = False
+    io_fp32: bool = True
+    cpu_time_frequencies: bool = False
     reference_sigma: float = 0.0
     attention_backend: str = "sdpa"
     deterministic_flash_backward: bool = False
@@ -119,7 +121,8 @@ class MMDiT(nn.Module):
         self.vae2llm = nn.Linear(patch_dim, width)
         self.llm2vae = nn.Linear(width, patch_dim)
         self.time_embedder = TimeEmbedding(
-            width, width if cfg.time_projection == "bottleneck" else cfg.time_dim
+            width, width if cfg.time_projection == "bottleneck" else cfg.time_dim,
+            cpu_frequencies=cfg.cpu_time_frequencies,
         )
         self.adaln_condition = (
             TimeCondition(width, cfg.time_dim) if cfg.time_projection == "bottleneck" else nn.SiLU()
@@ -205,6 +208,7 @@ class VideoModel(nn.Module):
     @classmethod
     def from_config(cls, spec, attention="flash2"):
         cfg = ModelConfig(**spec, attention_backend=attention)
-        inputs = VideoInput(io_fp32=True)
+        # The 8B export keeps FP32 parameters but autocasts both video projections.
+        inputs = VideoInput(io_fp32=cfg.io_fp32)
         views = ViewAdapter(cfg.hidden_size, cfg.patch_size)
         return cls(MMDiT(cfg, inputs, views), ConditionAdapter(cfg.hidden_size))
