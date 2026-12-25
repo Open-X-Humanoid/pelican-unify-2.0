@@ -1,0 +1,6 @@
+{
+  "scene": "A robotic gripper faces a cube and an open tray on a tabletop.",
+  "stages": [
+    {"stage": 1, "action": "The gripper picks up the cube, moves it over the tray and releases it inside."}
+  ]
+}
