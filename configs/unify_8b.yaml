@@ -10,6 +10,8 @@ network:
   rope_theta: 5000000
   rms_norm_eps: 0.000001
   norm_fp32_weight: false
+  io_fp32: false
+  cpu_time_frequencies: true
   ffn_activation: swiglu
   time_projection: bottleneck
   visual_offset: 0
