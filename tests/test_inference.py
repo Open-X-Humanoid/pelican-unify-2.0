@@ -8,6 +8,7 @@ from PIL import Image
 from safetensors.torch import save_file
 
 from Src.checkpoint import config_for, load_joint
+from Src.encoders.vae import _Wan8BNorm
 from Src.models.mmdit import VideoModel
 from Src.pipeline import Pipeline
 
@@ -19,6 +20,23 @@ class TestInference(unittest.TestCase):
                 model = VideoModel.from_config(config_for(size)["network"])
             self.assertEqual(len(model.state_dict()), count)
             self.assertEqual(model.dit.config.visual_offset, 0)
+            self.assertEqual(model.dit.inputs.io_fp32, size == "2b")
+            freq = model.dit.time_embedder.freq
+            if size == "8b":
+                self.assertEqual(freq.device.type, "cpu")
+                self.assertEqual(freq.dtype, torch.float32)
+            else:
+                self.assertIsNone(freq)
+
+    def test_8b_vae_native_norm(self):
+        from diffusers.models.autoencoders.autoencoder_kl_wan import WanRMS_norm
+
+        for images, shape in [(True, (1, 8, 4, 4)), (False, (1, 8, 2, 4, 4))]:
+            layer = WanRMS_norm(8, images=images)
+            x = torch.arange(1, 1 + torch.Size(shape).numel(), dtype=torch.bfloat16).reshape(shape)
+            expected = torch.nn.functional.normalize(x, dim=1) * layer.scale * layer.gamma
+            self.assertTrue(torch.equal(_Wan8BNorm(layer)(x), expected))
+            self.assertFalse(torch.equal(layer(x), expected))
 
     def test_tiny_models(self):
         for size in ("2b", "8b"):
