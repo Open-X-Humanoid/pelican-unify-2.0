@@ -5,6 +5,22 @@ import re
 from pathlib import Path
 
 import torch
+from torch.nn import functional as F
+
+
+class _Wan8BNorm(torch.nn.Module):
+    """Keep the native 8B normalization order without changing Diffusers globally."""
+
+    def __init__(self, norm):
+        super().__init__()
+        self.gamma, self.bias = norm.gamma, norm.bias
+        self.scale = norm.scale
+        self.dim = 1 if norm.channel_first else -1
+
+    def forward(self, x):
+        # Normalizing in FP32 then rounding, as in Diffusers 0.39, changes the
+        # conditioning latent. Let the original autocast policy handle the input.
+        return F.normalize(x, dim=self.dim) * self.scale * self.gamma + self.bias
 
 
 def wan_key(key):
@@ -41,7 +57,7 @@ def wan_key(key):
 
 
 class WanVAE:
-    def __init__(self, path, stats_dtype, device="cuda"):
+    def __init__(self, path, stats_dtype, device="cuda", *, native_8b=False):
         from diffusers import AutoencoderKLWan
 
         config = json.loads(Path(__file__).with_name("wan.json").read_text())
@@ -52,6 +68,12 @@ class WanVAE:
         if len(state) != len(source):
             raise ValueError("Duplicate Wan parameter mapping")
         model.load_state_dict(state, strict=True, assign=True)
+        if native_8b:
+            from diffusers.models.autoencoders.autoencoder_kl_wan import WanRMS_norm
+
+            for name, layer in list(model.named_modules()):
+                if isinstance(layer, WanRMS_norm):
+                    model.set_submodule(name, _Wan8BNorm(layer))
         self.model = model.to(device=device, dtype=torch.float32).eval().requires_grad_(False)
         self.mean = torch.tensor(config["latents_mean"], dtype=stats_dtype, device=device).view(1, -1, 1, 1, 1)
         self.inv_std = 1.0 / torch.tensor(config["latents_std"], dtype=stats_dtype, device=device).view(1, -1, 1, 1, 1)
